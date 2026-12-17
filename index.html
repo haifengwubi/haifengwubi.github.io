@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海峰五笔</title>
+<meta name="description" content="海峰五笔：收全 Unicode 汉字的五笔输入法，86、98 两版，装成系统自带的输入法。">
+<link rel="icon" href="assets/haifengwubi86.svg" type="image/svg+xml">
+<style>
+  :root {
+    --paper: #ffffff;
+    --ink: #222426;
+    --muted: #686d73;
+    --line: #e2e4e7;
+    --v86: #1f5aa6;
+    --v98: #b3261e;
+    --accent: var(--v86);
+    --song: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "SimSun", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  body[data-v="98"] { --accent: var(--v98); }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.75 var(--sans);
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* 顶栏 */
+  .top { display: flex; align-items: center; gap: .75rem; padding: 1.25rem 0; }
+  .top img { width: 28px; height: 28px; }
+  .top .name { font-weight: 600; letter-spacing: .05em; margin-right: auto; }
+  .top a { color: var(--ink); text-decoration: none; font-size: .95rem; }
+  .top a:hover { color: var(--accent); }
+
+  /* 首屏：字与码 */
+  .hero { padding: 3.5rem 0 4rem; }
+  .glyphs { display: flex; flex-wrap: wrap; gap: 1.25rem 2.25rem; margin: 0; }
+  .glyph { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+  .glyph .zi {
+    font-family: var(--song);
+    font-size: clamp(4.5rem, 13vw, 9rem);
+    line-height: 1;
+    font-weight: 400;
+  }
+  .keys { display: flex; gap: .3rem; min-height: 2.3rem; }
+  .key {
+    display: inline-grid; place-items: center;
+    width: 2.1rem; height: 2.1rem;
+    border: 1px solid #c9ccd1; border-bottom-width: 3px; border-radius: 6px;
+    font: 600 .95rem/1 var(--sans); color: var(--ink); background: #fafbfc;
+    text-transform: uppercase;
+  }
+  .key.new { border-color: var(--accent); color: var(--accent); }
+  .lead { max-width: 34em; font-size: 1.2rem; margin: 2.75rem 0 1.5rem; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+
+  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .switch button {
+    border: 0; background: none; color: var(--muted); cursor: pointer;
+    font: 600 1rem/1 var(--sans); padding: .55rem 1.1rem; border-radius: 999px;
+  }
+  .switch button[aria-pressed="true"] { color: #fff; }
+  .switch button[data-v="86"][aria-pressed="true"] { background: var(--v86); }
+  .switch button[data-v="98"][aria-pressed="true"] { background: var(--v98); }
+
+  .btn {
+    display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+    font-weight: 600; padding: .8rem 1.4rem; border-radius: 8px;
+  }
+  .words { color: var(--muted); font-size: .95rem; margin-top: 1.25rem; max-width: none; }
+  .words code { font: 600 .9rem var(--sans); color: var(--ink); background: #f1f3f5; padding: .1rem .4rem; border-radius: 4px; text-transform: uppercase; }
+
+  /* 正文各节 */
+  section { border-top: 1px solid var(--line); padding: 3rem 0; }
+  h2 { font-family: var(--song); font-weight: 600; font-size: 1.9rem; line-height: 1.3; margin: 0 0 1.25rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
+  p { margin: 0 0 1rem; max-width: 40em; }
+  .meta { color: var(--muted); font-size: .95rem; }
+
+  .dl { width: 100%; border-collapse: collapse; margin: .5rem 0 1rem; }
+  .dl th, .dl td { text-align: left; padding: .9rem .5rem .9rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .dl th { font-weight: 600; width: 34%; }
+  .dl td a { margin-right: 1.25rem; font-weight: 600; }
+  .dl tr.mine th::after { content: "你的系统"; margin-left: .6rem; font-size: .75rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 .35rem; vertical-align: 2px; }
+  .dl .note { color: var(--muted); font-size: .9rem; display: block; font-weight: 400; }
+
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem 2.5rem; }
+  ol.tiers { margin: .5rem 0 0; padding-left: 1.5rem; max-width: 40em; }
+  ol.tiers li { padding: .2rem 0; }
+  .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0 0 1.75rem; }
+  .facts div { font-size: .95rem; color: var(--muted); }
+  .facts b { display: block; font-family: var(--song); font-size: 2.2rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
+
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
+  footer p { max-width: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .typing .key { animation: press .18s ease-out both; }
+    @keyframes press { from { transform: translateY(-3px); opacity: 0; } to { transform: none; opacity: 1; } }
+  }
+  @media (max-width: 40rem) {
+    .hero { padding: 2rem 0 3rem; }
+    .glyphs { gap: 1rem 1.25rem; }
+    .key { width: 1.75rem; height: 1.75rem; font-size: .8rem; }
+    .dl th { width: auto; display: block; border-bottom: 0; padding-bottom: 0; }
+    .dl td { display: block; }
+  }
+</style>
+</head>
+<body data-v="86">
+<div class="wrap">
+  <header class="top">
+    <img src="assets/haifengwubi86.svg" alt="">
+    <img src="assets/haifengwubi98.svg" alt="">
+    <span class="name">海峰五笔</span>
+    <a href="#download">下载</a>
+    <a href="#install">安装</a>
+    <a href="https://github.com/haifengwubi/haifengwubi">GitHub</a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="glyphs" id="glyphs" aria-label="海峰五笔四个字的五笔编码">
+        <div class="glyph"><span class="zi">海</span><span class="keys" data-zi="海"></span></div>
+        <div class="glyph"><span class="zi">峰</span><span class="keys" data-zi="峰"></span></div>
+        <div class="glyph"><span class="zi">五</span><span class="keys" data-zi="五"></span></div>
+        <div class="glyph"><span class="zi">笔</span><span class="keys" data-zi="笔"></span></div>
+      </div>
+      <p class="lead">收全 Unicode 汉字的五笔输入法。<br>分 86、98 两版，装好后和系统自带的输入法一样使用。</p>
+      <div class="row">
+        <div class="switch" role="group" aria-label="选择版本">
+          <button type="button" data-v="86" aria-pressed="true">86 版</button>
+          <button type="button" data-v="98" aria-pressed="false">98 版</button>
+        </div>
+        <a class="btn" id="primary" href="#download">查看下载</a>
+        <span class="meta" id="release"></span>
+      </div>
+      <p class="words" id="words"></p>
+    </div>
+
+    <section id="download">
+      <h2>下载</h2>
+      <table class="dl">
+        <tr data-os="linux">
+          <th>Linux（IBus）<span class="note">GNOME 等桌面常用</span></th>
+          <td><a data-asset="haifengwubi-ibus.deb">deb 安装包</a><a data-asset="haifengwubi-ibus.rpm">rpm 安装包</a><span class="note">一个包里同时有 86、98 两版。</span></td>
+        </tr>
+        <tr data-os="linux">
+          <th>Linux（Fcitx5）<span class="note">KDE 等桌面常用</span></th>
+          <td><a data-asset="haifengwubi-fcitx5.deb">deb 安装包</a><a data-asset="haifengwubi-fcitx5.rpm">rpm 安装包</a><span class="note">一个包里同时有 86、98 两版。</span></td>
+        </tr>
+        <tr data-os="mac">
+          <th>macOS 轻量版</th>
+          <td><a data-asset="haifengwubi86.inputplugin">86 版</a><a data-asset="haifengwubi98.inputplugin">98 版</a><span class="note">用 macOS 自带的码表引擎，没有专属图标。带图标的正式版正在开发。</span></td>
+        </tr>
+        <tr data-os="win">
+          <th>Windows</th>
+          <td><span class="note">正在开发，会以系统输入法模块的形式安装，与微软拼音、微软五笔并列。</span></td>
+        </tr>
+        <tr>
+          <th>码表文本<span class="note">各平台通用</span></th>
+          <td><a data-asset="haifengwubi-tables.zip">zip 压缩包</a><span class="note">86、98 两版的主码表和造词用的正码表，UTF-8 纯文本，可以导入其他输入法引擎。</span></td>
+        </tr>
+      </table>
+      <p class="meta">每个版本的各文件校验值见发布页里的 SHA256SUMS.txt。历史版本在 <a href="https://github.com/haifengwubi/haifengwubi/releases">GitHub 发布页</a>。</p>
+    </section>
+
+    <section id="install">
+      <h2>安装</h2>
+      <div class="cols">
+        <div>
+          <h3>Linux（IBus）</h3>
+          <p>安装 deb 或 rpm 包后注销并重新登录，在“设置”的“键盘”里添加输入源：先选“汉语”，再选“海峰五笔86 v10”或“海峰五笔98 v10”。</p>
+          <p class="meta">发行版自带的“海峰五笔86”是 9.x 旧版，可以从输入源里删掉。</p>
+        </div>
+        <div>
+          <h3>Linux（Fcitx5）</h3>
+          <p>安装后重启 Fcitx5，在 Fcitx5 配置的输入法列表里添加“海峰五笔86”或“海峰五笔98”。</p>
+        </div>
+        <div>
+          <h3>macOS 轻量版</h3>
+          <p>双击下载的 .inputplugin 文件，再到“系统设置 → 键盘 → 文字输入 → 编辑”里启用。它在列表里归在“Unicode”类。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tables">
+      <h2>码表</h2>
+      <div class="facts">
+        <div><b>106,994</b>单字，含符号</div>
+        <div><b>70,218</b>词组</div>
+      </div>
+      <p>收录 Unicode 基本区和扩展 A 至 J 区的全部汉字，以及部首、笔画和兼容汉字，86 与 98 两版收字完全相同。词库保留 9.5.1 中档词库原有的 65,494 条词组，再按现实词频增补 4,724 条通用词和文史哲、计算机写作中的高频词。</p>
+      <p>同一个编码下的候选按这个顺序排列：</p>
+      <ol class="tiers">
+        <li>一至三级简码</li>
+        <li>常用字与词组，同码时按现实使用频度排</li>
+        <li>其他 GB2312 字</li>
+        <li>其他 GBK 字</li>
+        <li>扩展区汉字、部首和兼容字</li>
+        <li>符号</li>
+        <li>容错码</li>
+      </ol>
+    </section>
+
+    <section id="versions">
+      <h2>版本与反馈</h2>
+      <p>版本号为 10.x.y：最后一位表示纠错，中间一位表示增字增词或增加功能，编码体系大改时才升第一位。每次发布时，各系统、两个版本的安装包同号同发，改动记在<a href="https://github.com/haifengwubi/haifengwubi/blob/main/CHANGELOG.md">更新日志</a>里。</p>
+      <p>发现错码、漏字或词序不妥，请到 <a href="https://github.com/haifengwubi/haifengwubi/issues">GitHub Issues</a> 提出。</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>海峰五笔由孙海峰编制。码表与程序以 0BSD 许可发布，可自由使用、修改和再发布。</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var REPO = 'haifengwubi/haifengwubi';
+  var CODES = {
+    '86': { '海': 'itxu', '峰': 'mtdh', '五': 'gghg', '笔': 'ttfn', words: [['海峰', 'itmt'], ['五笔', 'ggtt']] },
+    '98': { '海': 'itxy', '峰': 'mtdh', '五': 'gghg', '笔': 'teb', words: [['海峰', 'itmt'], ['五笔', 'ggte']] }
+  };
+  var body = document.body;
+  var state = { v: '86', released: false, os: detectOS() };
+
+  function detectOS() {
+    var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '').toLowerCase();
+    if (p.indexOf('mac') >= 0) return 'mac';
+    if (p.indexOf('win') >= 0) return 'win';
+    if (p.indexOf('linux') >= 0 || p.indexOf('x11') >= 0) return 'linux';
+    return '';
+  }
+
+  function renderKeys(animate) {
+    var other = state.v === '86' ? '98' : '86';
+    var glyphs = document.getElementById('glyphs');
+    glyphs.classList.toggle('typing', !!animate);
+    var delay = 0;
+    document.querySelectorAll('.keys').forEach(function (box) {
+      var zi = box.getAttribute('data-zi');
+      var code = CODES[state.v][zi], alt = CODES[other][zi];
+      box.innerHTML = '';
+      box.setAttribute('aria-label', zi + '：' + code.toUpperCase());
+      code.split('').forEach(function (ch, i) {
+        var k = document.createElement('span');
+        k.className = 'key' + (alt[i] !== ch ? ' new' : '');
+        k.textContent = ch;
+        if (animate) { k.style.animationDelay = delay + 'ms'; delay += 90; }
+        box.appendChild(k);
+      });
+    });
+    var w = CODES[state.v].words.map(function (p) { return p[0] + ' <code>' + p[1] + '</code>'; }).join('，');
+    document.getElementById('words').innerHTML = '打词组也只要四键：' + w + '。彩色的键表示 86、98 两版在这一码上不同。';
+  }
+
+  function asset(name) {
+    return 'https://github.com/' + REPO + '/releases/latest/download/' + name;
+  }
+
+  function renderDownloads() {
+    document.querySelectorAll('[data-asset]').forEach(function (a) {
+      if (state.released) {
+        a.href = asset(a.getAttribute('data-asset'));
+      } else {
+        a.href = 'https://github.com/' + REPO + '/releases';
+      }
+    });
+    document.querySelectorAll('.dl tr').forEach(function (tr) {
+      tr.classList.toggle('mine', tr.getAttribute('data-os') === state.os && !!state.os);
+    });
+    var btn = document.getElementById('primary');
+    if (state.os === 'mac' && state.released) {
+      btn.textContent = '下载 macOS 轻量版（' + state.v + ' 版）';
+      btn.href = asset('haifengwubi' + state.v + '.inputplugin');
+    } else {
+      btn.textContent = state.os === 'linux' ? '选择 Linux 安装包' : '查看下载';
+      btn.href = '#download';
+    }
+  }
+
+  function setVersion(v) {
+    state.v = v;
+    body.setAttribute('data-v', v);
+    document.querySelectorAll('.switch button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v));
+    });
+    renderKeys(false);
+    renderDownloads();
+  }
+
+  document.querySelectorAll('.switch button').forEach(function (b) {
+    b.addEventListener('click', function () { setVersion(b.getAttribute('data-v')); });
+  });
+
+  renderKeys(true);
+  renderDownloads();
+
+  fetch('https://api.github.com/repos/' + REPO + '/releases/latest')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (rel) {
+      var el = document.getElementById('release');
+      if (rel && rel.tag_name) {
+        state.released = true;
+        el.textContent = '最新版 ' + rel.tag_name.replace(/^v/, '') + '，' + (rel.published_at || '').slice(0, 10) + ' 发布';
+      } else {
+        el.textContent = '首个正式版即将发布';
+      }
+      renderDownloads();
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
