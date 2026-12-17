@@ -261,16 +261,16 @@
           <th>macOS<span class="note">macOS 11 及以上，Apple 芯片与 Intel 通用</span></th>
           <td>
             <div class="cmd"><code id="mac-cmd">curl -fsSL https://haifengwubi.github.io/mac.sh | bash</code><button type="button" class="copy" data-copy="mac-cmd">复制</button></div>
-            <span class="note">在“终端”里运行这一行即可装好，86、98 两版都在内。另有<a data-asset="haifengwubi86.inputplugin">86 版</a>、<a data-asset="haifengwubi98.inputplugin">98 版</a>轻量版（系统码表引擎，无图标、无设置）。</span>
+            <span class="note">在“终端”里运行这一行即可装好。86、98 两版合为一个输入法，方案和词库在设置里选。另有<a data-asset="haifengwubi86.inputplugin">86 版</a>、<a data-asset="haifengwubi98.inputplugin">98 版</a>轻量版（系统码表引擎，无图标、无设置）。</span>
           </td>
         </tr>
         <tr data-os="win">
           <th>Windows<span class="note">Windows 10、11</span></th>
-          <td><a data-asset="HaifengWubi-Setup.exe">安装程序</a><span class="note">86、98 两版都在内，32 位、64 位程序里都能用。代码签名正在申请，安装时如出现“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”。</span></td>
+          <td><a data-asset="HaifengWubi-Setup.exe">安装程序</a><span class="note">86、98 两版合为一个输入法，方案和词库在设置里选；32 位、64 位程序里都能用。代码签名正在申请，安装时如出现“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”。</span></td>
         </tr>
         <tr>
           <th>码表文本<span class="note">各平台通用</span></th>
-          <td><a data-asset="haifengwubi-tables.zip">zip 压缩包</a><span class="note">86、98 两版的主码表和造词用的正码表，UTF-8 纯文本，可以导入其他输入法引擎。</span></td>
+          <td><a data-asset="haifengwubi-tables.zip">zip 压缩包</a><span class="note">86、98 两版的主码表（标准词库、大词库）和造词用的正码表，UTF-8 纯文本，可以导入其他输入法引擎。</span></td>
         </tr>
       </table>
       <p class="meta">每个版本的各文件校验值见发布页里的 SHA256SUMS.txt。历史版本在 <a href="https://github.com/haifengwubi/haifengwubi/releases">GitHub 发布页</a>。Windows 版的<a href="https://github.com/haifengwubi/haifengwubi/blob/main/CODE_SIGNING_POLICY.md">代码签名政策</a>。</p>
@@ -290,12 +290,12 @@
         </div>
         <div>
           <h3>macOS</h3>
-          <p>打开“终端”，运行上面那一行命令。装好后在菜单栏的输入法菜单里选“海峰五笔86”或“海峰五笔98”；如果没有出现，注销后重新登录一次。</p>
-          <p class="meta">设置在菜单栏输入法菜单的“海峰五笔设置…”里，分外观、输入、五笔、词库四页：候选窗方向、字体、字号、深浅色，中英切换键，字符集，逐码提示，调整词频，联想词语，自定义短语等。</p>
+          <p>打开“终端”，运行上面那一行命令。装好后在菜单栏的输入法菜单里选“海峰五笔”（图标为“HF”）；如果没有出现，注销后重新登录一次。</p>
+          <p class="meta">设置在菜单栏输入法菜单的“海峰五笔设置…”里，分外观、输入、五笔、词库四页：五笔方案（86、98，默认 86），词库（无词库、标准词库、大词库，默认标准词库），候选窗方向、字体、字号、深浅色，中英切换键，字符集，逐码提示，调整词频，联想词语，自定义短语等。</p>
         </div>
         <div>
           <h3>Windows</h3>
-          <p>运行安装程序。装好后按 Win+空格 切换，选“海峰五笔86”或“海峰五笔98”。</p>
+          <p>运行安装程序。装好后按 Win+空格 切换，选“海峰五笔”。86、98 方案和词库在设置里选。</p>
           <p class="meta">如果切换列表里没有，到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”里添加。</p>
           <p class="meta">右键单击任务栏上的“中/英”图标，或在开始菜单里打开“海峰五笔设置”，选项与 macOS 版相同。</p>
         </div>
@@ -304,7 +304,7 @@
 
     <section id="tables">
       <h2>词库与上屏顺序</h2>
-      <p>词组 70,218 条：保留 9.5.1 中档词库原有的 65,494 条，再按现实词频增补 4,724 条通用词和文史哲、计算机写作中的高频词。</p>
+      <p>标准词库（原中档词库）收词组 70,218 条：保留 9.5.1 中档词库原有的 65,494 条，再按现实词频增补 4,724 条通用词和文史哲、计算机写作中的高频词。大词库在标准词库的基础上再加 28,668 条，共 98,886 条，标准词库的词序不变。macOS、Windows 版可在设置里选用标准词库、大词库，或不用词库只出单字；Linux 版用标准词库。</p>
       <p>同一个编码下的候选按下面的顺序排列。默认开启调整词频：常改选的候选会自动往前排，从不改选的编码词序不变；一码、二码简码不调序。</p>
       <ol class="tiers">
         <li>一至三级简码</li>
