@@ -109,6 +109,11 @@
   .symblocks li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
   .symblocks .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+  .cmd { display: flex; align-items: center; gap: .5rem; max-width: 34rem; background: #f4f5f7; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .5rem .45rem .75rem; }
+  .cmd code { flex: 1; font: .9rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
+  .copy { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: .25rem .7rem; font: 600 .85rem var(--sans); color: var(--ink); cursor: pointer; }
+  .copy:hover { border-color: var(--accent); color: var(--accent); }
+
   footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
   footer p { max-width: none; }
 
@@ -251,19 +256,22 @@
           <td><a data-asset="haifengwubi-fcitx5.deb">deb 安装包</a><a data-asset="haifengwubi-fcitx5.rpm">rpm 安装包</a><span class="note">一个包里同时有 86、98 两版。</span></td>
         </tr>
         <tr data-os="mac">
-          <th>macOS 轻量版</th>
-          <td><a data-asset="haifengwubi86.inputplugin">86 版</a><a data-asset="haifengwubi98.inputplugin">98 版</a><span class="note">用 macOS 自带的码表引擎，没有专属图标。带图标的正式版正在开发。</span></td>
+          <th>macOS<span class="note">macOS 11 及以上，Apple 芯片与 Intel 通用</span></th>
+          <td>
+            <div class="cmd"><code id="mac-cmd">curl -fsSL https://haifengwubi.github.io/mac.sh | bash</code><button type="button" class="copy" data-copy="mac-cmd">复制</button></div>
+            <span class="note">在“终端”里运行这一行即可装好，86、98 两版都在内。另有<a data-asset="haifengwubi86.inputplugin">86 版</a>、<a data-asset="haifengwubi98.inputplugin">98 版</a>轻量版（系统码表引擎，无图标、无设置）。</span>
+          </td>
         </tr>
         <tr data-os="win">
-          <th>Windows</th>
-          <td><span class="note">正在开发，会以系统输入法模块的形式安装，与微软拼音、微软五笔并列。</span></td>
+          <th>Windows<span class="note">Windows 10、11</span></th>
+          <td><a data-asset="HaifengWubi-Setup.exe">安装程序</a><span class="note">86、98 两版都在内，32 位、64 位程序里都能用。代码签名正在申请，安装时如出现“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”。</span></td>
         </tr>
         <tr>
           <th>码表文本<span class="note">各平台通用</span></th>
           <td><a data-asset="haifengwubi-tables.zip">zip 压缩包</a><span class="note">86、98 两版的主码表和造词用的正码表，UTF-8 纯文本，可以导入其他输入法引擎。</span></td>
         </tr>
       </table>
-      <p class="meta">每个版本的各文件校验值见发布页里的 SHA256SUMS.txt。历史版本在 <a href="https://github.com/haifengwubi/haifengwubi/releases">GitHub 发布页</a>。</p>
+      <p class="meta">每个版本的各文件校验值见发布页里的 SHA256SUMS.txt。历史版本在 <a href="https://github.com/haifengwubi/haifengwubi/releases">GitHub 发布页</a>。Windows 版的<a href="https://github.com/haifengwubi/haifengwubi/blob/main/CODE_SIGNING_POLICY.md">代码签名政策</a>。</p>
     </section>
 
     <section id="install">
@@ -279,8 +287,14 @@
           <p>安装后重启 Fcitx5，在 Fcitx5 配置的输入法列表里添加“海峰五笔86”或“海峰五笔98”。</p>
         </div>
         <div>
-          <h3>macOS 轻量版</h3>
-          <p>双击下载的 .inputplugin 文件，再到“系统设置 → 键盘 → 文字输入 → 编辑”里启用。它在列表里归在“Unicode”类。</p>
+          <h3>macOS</h3>
+          <p>打开“终端”，运行上面那一行命令。装好后在菜单栏的输入法菜单里选“海峰五笔86”或“海峰五笔98”；如果没有出现，注销后重新登录一次。</p>
+          <p class="meta">设置在菜单栏输入法菜单的“海峰五笔设置…”里：候选窗方向、字号、每页个数，调整词频，半角标点，五笔上屏规则。</p>
+        </div>
+        <div>
+          <h3>Windows</h3>
+          <p>运行安装程序。装好后按 Win+空格 切换，选“海峰五笔86”或“海峰五笔98”。</p>
+          <p class="meta">如果切换列表里没有，到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”里添加。</p>
         </div>
       </div>
     </section>
@@ -288,7 +302,7 @@
     <section id="tables">
       <h2>词库与上屏顺序</h2>
       <p>词组 70,218 条：保留 9.5.1 中档词库原有的 65,494 条，再按现实词频增补 4,724 条通用词和文史哲、计算机写作中的高频词。</p>
-      <p>同一个编码下的候选按这个顺序排列：</p>
+      <p>同一个编码下的候选按下面的顺序排列。默认开启调整词频：常改选的候选会自动往前排，从不改选的编码词序不变；一码、二码简码不调序。</p>
       <ol class="tiers">
         <li>一至三级简码</li>
         <li>常用字与词组，同码时按现实使用频度排</li>
@@ -368,9 +382,12 @@
       tr.classList.toggle('mine', tr.getAttribute('data-os') === state.os && !!state.os);
     });
     var btn = document.getElementById('primary');
-    if (state.os === 'mac' && state.released) {
-      btn.textContent = '下载 macOS 轻量版（' + state.v + ' 版）';
-      btn.href = asset('haifengwubi' + state.v + '.inputplugin');
+    if (state.os === 'win' && state.released) {
+      btn.textContent = '下载 Windows 安装程序';
+      btn.href = asset('HaifengWubi-Setup.exe');
+    } else if (state.os === 'mac') {
+      btn.textContent = '查看 macOS 安装命令';
+      btn.href = '#download';
     } else {
       btn.textContent = state.os === 'linux' ? '选择 Linux 安装包' : '查看下载';
       btn.href = '#download';
@@ -389,6 +406,14 @@
 
   document.querySelectorAll('.switch button').forEach(function (b) {
     b.addEventListener('click', function () { setVersion(b.getAttribute('data-v')); });
+  });
+
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = document.getElementById(b.getAttribute('data-copy')).textContent;
+      var done = function () { b.textContent = '已复制'; setTimeout(function () { b.textContent = '复制'; }, 1500); };
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, function () {}); }
+    });
   });
 
   renderKeys(true);
