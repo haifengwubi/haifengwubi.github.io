@@ -97,6 +97,19 @@
   .facts div { font-size: .95rem; color: var(--muted); }
   .facts b { display: block; font-family: var(--song); font-size: 2.2rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
 
+  h3.sub { font-size: 1.1rem; margin: 2.25rem 0 .5rem; }
+  .en { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.4; }
+  .blocks { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .blocks th, .blocks td { text-align: left; padding: .55rem 1rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .blocks thead th { color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .blocks .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .blocks .cp { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .blocks tfoot td { font-weight: 600; border-bottom: 0; }
+  .symblocks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: 2.5rem; font-size: .95rem; }
+  .symblocks li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+  .symblocks .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .full { margin-left: .5rem; font-size: .75rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 .3rem; }
+
   footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
   footer p { max-width: none; }
 
@@ -110,6 +123,13 @@
     .key { width: 1.75rem; height: 1.75rem; font-size: .8rem; }
     .dl th { width: auto; display: block; border-bottom: 0; padding-bottom: 0; }
     .dl td { display: block; }
+    .blocks thead { display: none; }
+    .blocks tr { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+    .blocks td { padding: 0; border: 0; }
+    .blocks td:first-child { grid-column: 1; grid-row: 1; }
+    .blocks td.cp { grid-column: 1; grid-row: 2; font-size: .8rem; }
+    .blocks td.num { grid-column: 2; grid-row: 1; }
+    .blocks tfoot tr { border-bottom: 0; }
   }
 </style>
 </head>
@@ -119,6 +139,7 @@
     <img src="assets/haifengwubi86.svg" alt="">
     <img src="assets/haifengwubi98.svg" alt="">
     <span class="name">海峰五笔</span>
+    <a href="#coverage">收字</a>
     <a href="#download">下载</a>
     <a href="#install">安装</a>
     <a href="https://github.com/haifengwubi/haifengwubi">GitHub</a>
@@ -143,6 +164,81 @@
       </div>
       <p class="words" id="words"></p>
     </div>
+
+    <section id="coverage">
+      <h2>收字范围</h2>
+      <div class="facts">
+        <div><b>103,383</b>汉字、部首和笔画</div>
+        <div><b>3,611</b>符号</div>
+        <div><b>55</b>个 Unicode 区段</div>
+      </div>
+      <p>以下按 Unicode 18.0 统计。86 与 98 两版收字完全相同。</p>
+      <h3 class="sub">汉字、部首和笔画：17 个区段全部收齐</h3>
+      <table class="blocks">
+        <thead><tr><th>区段</th><th>码位（U+）</th><th class="num">字数</th></tr></thead>
+        <tbody>
+          <tr><td>CJK 统一汉字基本区<span class="en">CJK Unified Ideographs</span></td><td class="cp">4E00–9FFF</td><td class="num">20,992</td></tr>
+          <tr><td>CJK 统一汉字扩展 A 区<span class="en">CJK Unified Ideographs Extension A</span></td><td class="cp">3400–4DBF</td><td class="num">6,592</td></tr>
+          <tr><td>CJK 统一汉字扩展 B 区<span class="en">CJK Unified Ideographs Extension B</span></td><td class="cp">20000–2A6DF</td><td class="num">42,720</td></tr>
+          <tr><td>CJK 统一汉字扩展 C 区<span class="en">CJK Unified Ideographs Extension C</span></td><td class="cp">2A700–2B73F</td><td class="num">4,160</td></tr>
+          <tr><td>CJK 统一汉字扩展 D 区<span class="en">CJK Unified Ideographs Extension D</span></td><td class="cp">2B740–2B81F</td><td class="num">223</td></tr>
+          <tr><td>CJK 统一汉字扩展 E 区<span class="en">CJK Unified Ideographs Extension E</span></td><td class="cp">2B820–2CEAF</td><td class="num">5,774</td></tr>
+          <tr><td>CJK 统一汉字扩展 F 区<span class="en">CJK Unified Ideographs Extension F</span></td><td class="cp">2CEB0–2EBEF</td><td class="num">7,473</td></tr>
+          <tr><td>CJK 统一汉字扩展 G 区<span class="en">CJK Unified Ideographs Extension G</span></td><td class="cp">30000–3134F</td><td class="num">4,939</td></tr>
+          <tr><td>CJK 统一汉字扩展 H 区<span class="en">CJK Unified Ideographs Extension H</span></td><td class="cp">31350–323AF</td><td class="num">4,192</td></tr>
+          <tr><td>CJK 统一汉字扩展 I 区<span class="en">CJK Unified Ideographs Extension I</span></td><td class="cp">2EBF0–2EE5F</td><td class="num">622</td></tr>
+          <tr><td>CJK 统一汉字扩展 J 区<span class="en">CJK Unified Ideographs Extension J</span></td><td class="cp">323B0–3347F</td><td class="num">4,298</td></tr>
+          <tr><td>CJK 兼容汉字<span class="en">CJK Compatibility Ideographs</span></td><td class="cp">F900–FAFF</td><td class="num">472</td></tr>
+          <tr><td>CJK 兼容汉字补充<span class="en">CJK Compatibility Ideographs Supplement</span></td><td class="cp">2F800–2FA1F</td><td class="num">542</td></tr>
+          <tr><td>康熙部首<span class="en">Kangxi Radicals</span></td><td class="cp">2F00–2FDF</td><td class="num">214</td></tr>
+          <tr><td>CJK 部首补充<span class="en">CJK Radicals Supplement</span></td><td class="cp">2E80–2EFF</td><td class="num">115</td></tr>
+          <tr><td>CJK 笔画<span class="en">CJK Strokes</span></td><td class="cp">31C0–31EF</td><td class="num">39</td></tr>
+          <tr><td>表意文字描述字符<span class="en">Ideographic Description Characters</span></td><td class="cp">2FF0–2FFF</td><td class="num">16</td></tr>
+        </tbody>
+        <tfoot><tr><td>合计</td><td></td><td class="num">103,383</td></tr></tfoot>
+      </table>
+      <h3 class="sub">符号：38 个区段</h3>
+      <ul class="symblocks">
+        <li><span>拉丁文补充-1<span class="en">Latin-1 Supplement</span></span><span class="n">93</span></li>
+        <li><span>拉丁文扩展-A<span class="en">Latin Extended-A</span></span><span class="n">128<span class="full">全收</span></span></li>
+        <li><span>拉丁文扩展-B<span class="en">Latin Extended-B</span></span><span class="n">125</span></li>
+        <li><span>国际音标扩展<span class="en">IPA Extensions</span></span><span class="n">42</span></li>
+        <li><span>占位修饰符号<span class="en">Spacing Modifier Letters</span></span><span class="n">14</span></li>
+        <li><span>希腊字母及科普特字母<span class="en">Greek and Coptic</span></span><span class="n">49</span></li>
+        <li><span>西里尔字母<span class="en">Cyrillic</span></span><span class="n">66</span></li>
+        <li><span>常用标点<span class="en">General Punctuation</span></span><span class="n">35</span></li>
+        <li><span>上标及下标<span class="en">Superscripts and Subscripts</span></span><span class="n">30</span></li>
+        <li><span>货币符号<span class="en">Currency Symbols</span></span><span class="n">22</span></li>
+        <li><span>类字母符号<span class="en">Letterlike Symbols</span></span><span class="n">8</span></li>
+        <li><span>数字形式<span class="en">Number Forms</span></span><span class="n">39</span></li>
+        <li><span>箭头<span class="en">Arrows</span></span><span class="n">112<span class="full">全收</span></span></li>
+        <li><span>数学运算符<span class="en">Mathematical Operators</span></span><span class="n">256<span class="full">全收</span></span></li>
+        <li><span>杂项工业符号<span class="en">Miscellaneous Technical</span></span><span class="n">209</span></li>
+        <li><span>带圈或括号的字母数字<span class="en">Enclosed Alphanumerics</span></span><span class="n">160<span class="full">全收</span></span></li>
+        <li><span>制表符<span class="en">Box Drawing</span></span><span class="n">128<span class="full">全收</span></span></li>
+        <li><span>方块元素<span class="en">Block Elements</span></span><span class="n">32<span class="full">全收</span></span></li>
+        <li><span>几何图形<span class="en">Geometric Shapes</span></span><span class="n">96<span class="full">全收</span></span></li>
+        <li><span>杂项符号<span class="en">Miscellaneous Symbols</span></span><span class="n">146</span></li>
+        <li><span>装饰符号<span class="en">Dingbats</span></span><span class="n">174</span></li>
+        <li><span>杂项数学符号-A<span class="en">Miscellaneous Mathematical Symbols-A</span></span><span class="n">28</span></li>
+        <li><span>盲文点字模型<span class="en">Braille Patterns</span></span><span class="n">256<span class="full">全收</span></span></li>
+        <li><span>补充箭头-B<span class="en">Supplemental Arrows-B</span></span><span class="n">128<span class="full">全收</span></span></li>
+        <li><span>杂项数学符号-B<span class="en">Miscellaneous Mathematical Symbols-B</span></span><span class="n">128<span class="full">全收</span></span></li>
+        <li><span>补充数学运算符<span class="en">Supplemental Mathematical Operators</span></span><span class="n">254</span></li>
+        <li><span>CJK 符号和标点<span class="en">CJK Symbols and Punctuation</span></span><span class="n">37</span></li>
+        <li><span>平假名<span class="en">Hiragana</span></span><span class="n">87</span></li>
+        <li><span>片假名<span class="en">Katakana</span></span><span class="n">89</span></li>
+        <li><span>注音符号<span class="en">Bopomofo</span></span><span class="n">40</span></li>
+        <li><span>带圈 CJK 字母和月份<span class="en">Enclosed CJK Letters and Months</span></span><span class="n">127</span></li>
+        <li><span>CJK 兼容字符<span class="en">CJK Compatibility</span></span><span class="n">161</span></li>
+        <li><span>易经六十四卦符号<span class="en">Yijing Hexagram Symbols</span></span><span class="n">64<span class="full">全收</span></span></li>
+        <li><span>字母表达形式<span class="en">Alphabetic Presentation Forms</span></span><span class="n">2</span></li>
+        <li><span>CJK 兼容形式<span class="en">CJK Compatibility Forms</span></span><span class="n">27</span></li>
+        <li><span>小写变体形式<span class="en">Small Form Variants</span></span><span class="n">25</span></li>
+        <li><span>半角及全角形式<span class="en">Halfwidth and Fullwidth Forms</span></span><span class="n">107</span></li>
+        <li><span>太玄经符号<span class="en">Tai Xuan Jing Symbols</span></span><span class="n">87<span class="full">全收</span></span></li>
+      </ul>
+    </section>
 
     <section id="download">
       <h2>下载</h2>
@@ -191,12 +287,8 @@
     </section>
 
     <section id="tables">
-      <h2>码表</h2>
-      <div class="facts">
-        <div><b>106,994</b>单字，含符号</div>
-        <div><b>70,218</b>词组</div>
-      </div>
-      <p>收录 Unicode 基本区和扩展 A 至 J 区的全部汉字，以及部首、笔画和兼容汉字，86 与 98 两版收字完全相同。词库保留 9.5.1 中档词库原有的 65,494 条词组，再按现实词频增补 4,724 条通用词和文史哲、计算机写作中的高频词。</p>
+      <h2>词库与上屏顺序</h2>
+      <p>词组 70,218 条：保留 9.5.1 中档词库原有的 65,494 条，再按现实词频增补 4,724 条通用词和文史哲、计算机写作中的高频词。</p>
       <p>同一个编码下的候选按这个顺序排列：</p>
       <ol class="tiers">
         <li>一至三级简码</li>
