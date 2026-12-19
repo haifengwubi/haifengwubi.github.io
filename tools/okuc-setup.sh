@@ -116,6 +116,8 @@ TAR_URL=${TAR_URL:-https://codeload.github.com/$SITE_REPO/tar.gz}
 SITE=${SITE:-/srv/okuc-site}
 KEEP=${KEEP:-2}
 umask 022
+exec 9>>"$SITE/tmp/.lock"
+flock -n 9 || { echo "上一次主页同步还没结束" >&2; exit 0; }
 
 sha=$(curl -fsS --retry 3 --max-time 60 -H 'Accept: application/vnd.github.sha' "$SHA_URL") \
   || { echo "暂时读不到 GitHub 上的主页，下次再试" >&2; exit 0; }
@@ -133,7 +135,7 @@ if [ ! -f "$SITE/$sha/index.html" ]; then
   [ -f "$tmp/index.html" ] || { echo "取到的主页文件里没有 index.html，没有换上" >&2; exit 1; }
   chmod -R u=rwX,go=rX "$tmp"
   rm -rf "${SITE:?}/$sha"
-  mv "$tmp" "$SITE/$sha"
+  mv -T "$tmp" "$SITE/$sha"
   trap - EXIT
 fi
 touch "$SITE/$sha"
@@ -160,6 +162,8 @@ ROOT=${ROOT:-/srv/okuc-dl}
 WWW=$ROOT/www
 KEEP=${KEEP:-2}
 umask 022
+exec 9>>"$ROOT/tmp/.lock"
+flock -n 9 || { echo "上一次下载同步还没结束" >&2; exit 0; }
 
 json=$(curl -fsS --retry 3 --max-time 60 -H 'Accept: application/vnd.github+json' "$API") \
   || { echo "暂时读不到 GitHub 的发布信息，下次再试" >&2; exit 0; }
@@ -187,7 +191,7 @@ if [ ! -f "$WWW/$tag/.complete" ]; then
   done
   chmod 755 "$tmp"; chmod 644 "$tmp"/*
   touch "$tmp/.complete"
-  mv "$tmp" "$WWW/$tag"
+  mv -T "$tmp" "$WWW/$tag"
   trap - EXIT
   echo "已上线 $tag（$n 个文件）"
 fi
@@ -438,9 +442,23 @@ systemctl restart caddy
 systemctl enable --now okuc-site-sync.timer okuc-dl-sync.timer okuc-dl-cap.timer >/dev/null
 /usr/local/bin/okuc-dl-cap >/dev/null || true
 say "同步主页和下载"
-runuser -u okucdl -- /usr/local/bin/okuc-site-sync || true
-runuser -u okucdl -- /usr/local/bin/okuc-dl-sync || true
+systemctl start okuc-site-sync.service okuc-dl-sync.service || true
+journalctl -u okuc-site-sync -u okuc-dl-sync --since=-10min --no-pager -o cat 2>/dev/null | tail -n 6 || true
 touch "$CONF/installed"
+
+say "等待 HTTPS 证书（最多 3 分钟）"
+cert_ok=0
+for _ in $(seq 36); do
+  if curl -sS -o /dev/null --max-time 5 --resolve "$DOMAIN:$PORT:127.0.0.1" "https://$site/" 2>/dev/null; then
+    cert_ok=1; break
+  fi
+  sleep 5
+done
+if [ "$cert_ok" -eq 1 ]; then
+  echo "证书已就绪。"
+else
+  echo "证书还没签下来。请把下面这条命令的输出贴出来：journalctl -u caddy -n 50 --no-pager"
+fi
 
 ip=$(curl -fsS4 --max-time 10 https://api.ipify.org 2>/dev/null || echo "本机公网 IP")
 resolved=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}')
