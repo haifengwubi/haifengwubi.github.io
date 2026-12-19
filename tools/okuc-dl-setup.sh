@@ -1,0 +1,349 @@
+#!/bin/bash
+# 海峰五笔下载点 dl.okuc.net 安装脚本（Ubuntu 24.04）
+#
+# 用法（以 root 运行）：
+#   安装或更新：bash okuc-dl-setup.sh
+#   卸载：      bash okuc-dl-setup.sh --remove
+# 可选参数（环境变量）：DOMAIN=dl.okuc.net  PORT=8443  CAP_GB=200
+#
+# 做的事：
+#   1. 装 Caddy（官方软件源）。网站只用 80 和 8443 两个端口：80 用来申请 HTTPS 证书、把 http 转到 https，
+#      8443 提供下载。443 一概不碰，Docker 和代理的设置也都不动。
+#   2. 每 10 分钟查一次 GitHub 上的最新版，有新版就下载全部文件，逐个核对大小和 SHA-256，核对无误才上线；
+#      只保留最近两版。下载地址：https://dl.okuc.net:8443/文件名（最新版）、https://dl.okuc.net:8443/v版本号/文件名。
+#   3. 每小时统计本月下载点发出的流量，超过上限（默认 200 GB）就把下载转到 GitHub，下月 1 日自动恢复。
+set -euo pipefail
+
+DOMAIN=${DOMAIN:-dl.okuc.net}
+PORT=${PORT:-8443}
+[ -n "${CAP_GB:-}" ] && CAP_GB_SET=1
+CAP_GB=${CAP_GB:-200}
+REPO=haifengwubi/haifengwubi
+ROOT=/srv/okuc-dl
+CONF=/etc/okuc-dl
+
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "请用 root 运行：sudo bash $0"
+
+# ---------------------------------------------------------------- 卸载
+if [ "${1:-}" = "--remove" ]; then
+  say "卸载海峰五笔下载点"
+  systemctl disable --now okuc-dl-sync.timer okuc-dl-cap.timer 2>/dev/null || true
+  rm -f /etc/systemd/system/okuc-dl-sync.{service,timer} /etc/systemd/system/okuc-dl-cap.{service,timer}
+  systemctl daemon-reload
+  rm -f /usr/local/bin/okuc-dl-sync /usr/local/bin/okuc-dl-cap
+  rm -f /etc/caddy/okuc-dl-serve.caddy /etc/caddy/okuc-dl-capped.caddy /etc/caddy/okuc-dl-mode.caddy
+  if [ -f /etc/caddy/Caddyfile.okuc-dl.bak ]; then
+    mv -f /etc/caddy/Caddyfile.okuc-dl.bak /etc/caddy/Caddyfile
+  fi
+  if dpkg -s caddy >/dev/null 2>&1 && [ -f "$CONF/caddy-installed-by-us" ]; then
+    apt-get remove -y caddy
+  fi
+  rm -rf "$CONF" "$ROOT"
+  userdel okucdl 2>/dev/null || true
+  say "已卸载。"
+  exit 0
+fi
+
+# ---------------------------------------------------------------- 检查
+. /etc/os-release
+[ "${ID:-}" = ubuntu ] || [ "${ID:-}" = debian ] || die "本脚本只支持 Ubuntu 和 Debian，这台机器是 ${PRETTY_NAME:-未知系统}。"
+
+say "检查端口"
+port_busy() { grep -q . <<<"$(ss -Htln "sport = :$1")"; }
+first_run=1
+[ -f "$CONF/installed" ] && first_run=0
+for p in 80 "$PORT"; do
+  if port_busy "$p"; then
+    if [ "$first_run" -eq 0 ] && grep -q caddy <<<"$(ss -Htlnp "sport = :$p")"; then
+      continue        # 重复运行时，端口是我们自己的 Caddy 占着
+    fi
+    ss -Htlnp "sport = :$p" >&2 || true
+    die "$p 端口已被占用（见上面的进程），没有做任何改动。"
+  fi
+done
+echo "80 和 $PORT 端口空着；443 不会动。"
+
+if [ "$first_run" -eq 1 ] && dpkg -s caddy >/dev/null 2>&1; then
+  die "这台机器上已经装了 Caddy。为免打乱现有网站，脚本停在这里，没有做任何改动。"
+fi
+
+# ---------------------------------------------------------------- 安装 Caddy 与工具
+say "安装 Caddy 和所需工具"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq curl jq ca-certificates gnupg >/dev/null
+if ! dpkg -s caddy >/dev/null 2>&1; then
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' \
+    | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' \
+    > /etc/apt/sources.list.d/caddy-stable.list
+  chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+  apt-get update -qq
+  mkdir -p "$CONF"
+  apt-get install -y -qq caddy >/dev/null
+  touch "$CONF/caddy-installed-by-us"
+fi
+mkdir -p "$CONF"
+# 第一次安装，或运行时另给了 CAP_GB，才写入流量上限
+if [ ! -f "$CONF/cap-gb" ] || [ -n "${CAP_GB_SET:-}" ]; then echo "$CAP_GB" > "$CONF/cap-gb"; fi
+
+# ---------------------------------------------------------------- 用户与目录
+id okucdl >/dev/null 2>&1 || useradd --system --home-dir "$ROOT" --shell /usr/sbin/nologin okucdl
+mkdir -p "$ROOT/www" "$ROOT/tmp"
+chown -R okucdl:okucdl "$ROOT"
+chmod 755 "$ROOT" "$ROOT/www"
+chmod 700 "$ROOT/tmp"
+
+# ---------------------------------------------------------------- 同步脚本
+cat > /usr/local/bin/okuc-dl-sync <<'SYNC'
+#!/bin/bash
+# 从 GitHub 同步海峰五笔最新版到下载点；核对无误才上线，只保留最近两版
+set -euo pipefail
+REPO=${REPO:-haifengwubi/haifengwubi}
+API=${API:-https://api.github.com/repos/$REPO/releases/latest}
+ROOT=${ROOT:-/srv/okuc-dl}
+WWW=$ROOT/www
+KEEP=${KEEP:-2}
+umask 022
+
+json=$(curl -fsS --retry 3 --max-time 60 -H 'Accept: application/vnd.github+json' "$API") \
+  || { echo "暂时读不到 GitHub 的发布信息，下次再试" >&2; exit 0; }
+tag=$(jq -r '.tag_name // empty' <<<"$json")
+[[ $tag =~ ^v[0-9][0-9A-Za-z.+-]*$ ]] || { echo "还没有正式发布的版本" >&2; exit 0; }
+date=$(jq -r '.published_at // empty' <<<"$json")
+date=${date:0:10}
+
+if [ ! -f "$WWW/$tag/.complete" ]; then
+  tmp=$(mktemp -d "$ROOT/tmp/$tag.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  n=0
+  while IFS=$'\t' read -r name url size; do
+    [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] || { echo "文件名不合规：$name" >&2; exit 1; }
+    curl -fsSL --retry 3 --max-time 1800 -o "$tmp/$name" "$url"
+    [ "$(stat -c%s "$tmp/$name")" -eq "$size" ] || { echo "$name 大小不符" >&2; exit 1; }
+    n=$((n+1))
+  done < <(jq -r '.assets[] | [.name, .browser_download_url, (.size|tostring)] | @tsv' <<<"$json")
+  [ "$n" -gt 0 ] && [ -f "$tmp/SHA256SUMS.txt" ] || { echo "$tag 的文件不全，下次再试" >&2; exit 0; }
+  (cd "$tmp" && sha256sum --quiet --strict -c SHA256SUMS.txt) || { echo "$tag 的校验值不符，未上线" >&2; exit 1; }
+  for f in "$tmp"/*; do
+    b=${f##*/}
+    [ "$b" = SHA256SUMS.txt ] && continue
+    grep -q "^[0-9a-f]\{64\}  $b\$" "$tmp/SHA256SUMS.txt" || { echo "$b 不在校验清单里，未上线" >&2; exit 1; }
+  done
+  chmod 755 "$tmp"; chmod 644 "$tmp"/*
+  touch "$tmp/.complete"
+  mv "$tmp" "$WWW/$tag"
+  trap - EXIT
+  echo "已上线 $tag（$n 个文件）"
+fi
+
+# 顶层文件名指向最新版
+for f in "$WWW/$tag"/*; do
+  b=${f##*/}
+  ln -sfn "$tag/$b" "$WWW/.$b.new"
+  mv -Tf "$WWW/.$b.new" "$WWW/$b"
+done
+for l in "$WWW"/*; do
+  [ -L "$l" ] || continue
+  [ -e "$WWW/$tag/${l##*/}" ] || rm -f "$l"
+done
+# 主页据此显示版本号和发布日期
+if [ ! -f "$WWW/$tag/.date" ]; then echo "$date" > "$WWW/$tag/.date"; fi
+printf '{"version":"%s","date":"%s"}\n' "${tag#v}" "$(cat "$WWW/$tag/.date")" > "$WWW/.latest.json.new"
+mv -f "$WWW/.latest.json.new" "$WWW/latest.json"
+# 只留最近几版
+find "$WWW" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -V | head -n -"$KEEP" \
+  | while read -r old; do rm -rf "${WWW:?}/$old"; done
+
+# 下载点首页：当前版本与文件清单
+{
+  printf '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+  printf '<title>海峰五笔下载点</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}'
+  printf 'td{padding:.2rem 1rem .2rem 0}code{font-size:.8rem;word-break:break-all;color:#555}</style>'
+  printf '<h1>海峰五笔下载点</h1><p>当前版本 %s。主页：<a href="https://okuc.net/">okuc.net</a></p><table>' "${tag#v}"
+  while read -r sum name; do
+    size=$(stat -c%s "$WWW/$tag/$name")
+    printf '<tr><td><a href="%s">%s</a></td><td>%s KB</td></tr><tr><td colspan="2"><code>SHA-256 %s</code></td></tr>' \
+      "$name" "$name" "$(( (size+1023)/1024 ))" "$sum"
+  done < "$WWW/$tag/SHA256SUMS.txt"
+  printf '</table></html>\n'
+} > "$WWW/.index.html.new"
+mv -f "$WWW/.index.html.new" "$WWW/index.html"
+SYNC
+chmod 755 /usr/local/bin/okuc-dl-sync
+
+# ---------------------------------------------------------------- 流量上限脚本
+cat > /usr/local/bin/okuc-dl-cap <<'CAP'
+#!/bin/bash
+# 统计本月下载点发出的流量；超过上限就把下载转到 GitHub，月初自动恢复
+set -euo pipefail
+CONF=${CONF:-/etc/okuc-dl}
+LOGS=${LOGS:-/var/log/caddy}
+CADDY=${CADDY:-/etc/caddy}
+cap=$(cat "$CONF/cap-gb" 2>/dev/null || echo 200)
+start=$(date -d "$(date +%Y-%m-01) 00:00:00" +%s)
+bytes=$(
+  for f in "$LOGS"/okuc-dl*.log*; do
+    [ -e "$f" ] || continue
+    case $f in *.gz) zcat -f "$f" ;; *) cat "$f" ;; esac
+  done | jq -R --argjson s "$start" 'fromjson? | select((.ts // 0) >= $s) | (.size // 0)' \
+       | awk '{t += $1} END {printf "%.0f", t}'
+)
+bytes=${bytes:-0}
+limit=$(( cap * 1024 * 1024 * 1024 ))
+want=serve
+[ "$bytes" -ge "$limit" ] && want=capped
+cur=$(cat "$CONF/mode" 2>/dev/null || echo none)
+echo "本月已发出 $(( bytes / 1024 / 1024 )) MB，上限 $cap GB"
+if [ "$want" != "$cur" ]; then
+  cp -f "$CADDY/okuc-dl-$want.caddy" "$CADDY/okuc-dl-mode.caddy"
+  echo "$want" > "$CONF/mode"
+  if systemctl is-active --quiet caddy 2>/dev/null; then systemctl reload caddy; fi
+  if [ "$want" = capped ]; then echo "已超出上限，下载改走 GitHub"; else echo "下载由本机提供"; fi
+fi
+CAP
+chmod 755 /usr/local/bin/okuc-dl-cap
+
+# ---------------------------------------------------------------- Caddy 配置
+cat > /etc/caddy/okuc-dl-serve.caddy <<'SERVE'
+root * /srv/okuc-dl/www
+header Cache-Control "public, max-age=300"
+file_server
+SERVE
+cat > /etc/caddy/okuc-dl-capped.caddy <<CAPPED
+route {
+	@ver path_regexp ver ^/(v[0-9][^/]*)/([^/]+)\$
+	redir @ver https://github.com/$REPO/releases/download/{re.ver.1}/{re.ver.2} 302
+	@file path_regexp file ^/([^/]+\\.[A-Za-z0-9]+)\$
+	redir @file https://github.com/$REPO/releases/latest/download/{re.file.1} 302
+	redir * https://github.com/$REPO/releases/latest 302
+}
+CAPPED
+[ -f /etc/caddy/okuc-dl-mode.caddy ] || cp /etc/caddy/okuc-dl-serve.caddy /etc/caddy/okuc-dl-mode.caddy
+[ -f "$CONF/mode" ] || echo serve > "$CONF/mode"
+
+if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'okuc-dl-setup.sh' /etc/caddy/Caddyfile; then
+  cp -f /etc/caddy/Caddyfile /etc/caddy/Caddyfile.okuc-dl.bak
+fi
+cat > /etc/caddy/Caddyfile <<CADDYFILE
+# 海峰五笔下载点（由 okuc-dl-setup.sh 生成，重新运行该脚本会覆盖）
+{
+	http_port 80
+	https_port $PORT
+}
+
+$DOMAIN:$PORT {
+	tls {
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+	log {
+		output file /var/log/caddy/okuc-dl.access.log {
+			roll_size 100MiB
+			roll_keep 24
+		}
+		format json
+	}
+	@meta path / /index.html /latest.json
+	handle @meta {
+		root * /srv/okuc-dl/www
+		header Cache-Control "no-cache"
+		header /latest.json Access-Control-Allow-Origin *
+		file_server
+	}
+	handle {
+		import /etc/caddy/okuc-dl-mode.caddy
+	}
+}
+
+http://$DOMAIN {
+	redir https://$DOMAIN:$PORT{uri} permanent
+}
+CADDYFILE
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
+  || { caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; die "Caddy 配置校验失败。"; }
+
+# ---------------------------------------------------------------- 定时任务
+cat > /etc/systemd/system/okuc-dl-sync.service <<'UNIT'
+[Unit]
+Description=海峰五笔下载点：从 GitHub 同步最新版
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=okucdl
+Nice=10
+ExecStart=/usr/local/bin/okuc-dl-sync
+UNIT
+cat > /etc/systemd/system/okuc-dl-sync.timer <<'UNIT'
+[Unit]
+Description=海峰五笔下载点：每 10 分钟同步一次
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
+UNIT
+cat > /etc/systemd/system/okuc-dl-cap.service <<'UNIT'
+[Unit]
+Description=海峰五笔下载点：统计本月流量
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/okuc-dl-cap
+UNIT
+cat > /etc/systemd/system/okuc-dl-cap.timer <<'UNIT'
+[Unit]
+Description=海峰五笔下载点：每小时统计一次流量
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+
+# ---------------------------------------------------------------- 防火墙
+if command -v ufw >/dev/null 2>&1 && grep -q '^Status: active' <<<"$(ufw status 2>/dev/null)"; then
+  ufw allow 80/tcp >/dev/null
+  ufw allow "$PORT"/tcp >/dev/null
+  echo "已在 ufw 中放行 80 和 $PORT 端口。"
+fi
+
+# ---------------------------------------------------------------- 启动
+systemctl enable caddy >/dev/null 2>&1
+systemctl restart caddy
+systemctl enable --now okuc-dl-sync.timer okuc-dl-cap.timer >/dev/null
+/usr/local/bin/okuc-dl-cap >/dev/null || true
+sudo -u okucdl /usr/local/bin/okuc-dl-sync || true
+touch "$CONF/installed"
+
+ip=$(curl -fsS4 --max-time 10 https://api.ipify.org 2>/dev/null || echo "本机公网 IP")
+resolved=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}')
+say "安装完成"
+# shellcheck disable=SC1111  # 下面是给人看的中文说明，引号是中文引号
+cat <<DONE
+  下载地址：https://$DOMAIN:$PORT/
+  还差一步：在 Cloudflare 里给 $DOMAIN 加一条 A 记录，指向 $ip，代理状态选“仅 DNS”（灰色云朵）。
+DONE
+if [ "$resolved" = "$ip" ]; then
+  echo "  $DOMAIN 已经指向本机，证书会在一两分钟内自动申请好。"
+else
+  echo "  $DOMAIN 目前还没指向本机。记录加好后不用再做别的，Caddy 会自动申请证书。"
+fi
+cat <<DONE
+  若服务商另有防火墙（安全组），请放行 TCP 80 和 $PORT。
+  查看同步记录：journalctl -u okuc-dl-sync -n 20
+  查看本月流量：okuc-dl-cap
+  改流量上限：  echo 300 > $CONF/cap-gb   （单位 GB）
+DONE
