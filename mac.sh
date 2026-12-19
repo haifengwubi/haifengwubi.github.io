@@ -26,7 +26,7 @@ fetch() {
 echo "正在下载海峰五笔……"
 if [ -n "${HFWB_URL:-}" ]; then
   curl -fL --progress-bar -o "$tmp/$file" "$HFWB_URL"
-elif fetch https://dl.okuc.net:8443; then
+elif fetch https://dl.okuc.net; then
   :
 elif echo "改从 GitHub 下载……" && fetch https://github.com/haifengwubi/haifengwubi/releases/latest/download; then
   :

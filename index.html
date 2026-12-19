@@ -293,11 +293,11 @@ if(REL){
  const show=v=>all('.status').forEach(e=>e.textContent=v.version+' · '+v.date)
  show(REL)
  all('[data-file]').forEach(a=>{
-  a.href='https://dl.okuc.net:8443/'+a.dataset.file
+  a.href='https://dl.okuc.net/'+a.dataset.file
   a.removeAttribute('aria-disabled')
  })
  $('#gh-dl').hidden=false
- fetch('https://dl.okuc.net:8443/latest.json',{cache:'no-store'})
+ fetch('https://dl.okuc.net/latest.json',{cache:'no-store'})
   .then(r=>r.ok?r.json():null).then(v=>{if(v&&v.version&&v.date)show(v)}).catch(()=>{})
 }
 $('#copy').onclick=async function(){

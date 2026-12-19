@@ -4,18 +4,19 @@
 # 用法（以 root 运行）：
 #   安装或更新：bash okuc-dl-setup.sh
 #   卸载：      bash okuc-dl-setup.sh --remove
-# 可选参数（环境变量）：DOMAIN=dl.okuc.net  PORT=8443  CAP_GB=200
+# 可选参数（环境变量）：DOMAIN=dl.okuc.net  PORT=443  CAP_GB=200
 #
 # 做的事：
-#   1. 装 Caddy（官方软件源）。网站只用 80 和 8443 两个端口：80 用来申请 HTTPS 证书、把 http 转到 https，
-#      8443 提供下载。443 一概不碰，Docker 和代理的设置也都不动。
+#   1. 装 Caddy（官方软件源）。网站只用 80 和 443 两个 TCP 端口：80 用来申请 HTTPS 证书、把 http 转到 https，
+#      443 提供下载（443 被占用时可用 PORT 改用别的端口）。Docker 和代理的设置都不动。
+#      下载点放在 Cloudflare 代理之后，访客看到的是 Cloudflare 的地址，本机 IP 不会出现在域名记录里。
 #   2. 每 10 分钟查一次 GitHub 上的最新版，有新版就下载全部文件，逐个核对大小和 SHA-256，核对无误才上线；
-#      只保留最近两版。下载地址：https://dl.okuc.net:8443/文件名（最新版）、https://dl.okuc.net:8443/v版本号/文件名。
-#   3. 每小时统计本月下载点发出的流量，超过上限（默认 200 GB）就把下载转到 GitHub，下月 1 日自动恢复。
+#      只保留最近两版。下载地址：https://dl.okuc.net/文件名（最新版）、https://dl.okuc.net/v版本号/文件名。
+#   3. 每小时统计本月本机发出的下载流量，超过上限（默认 200 GB）就把下载转到 GitHub，下月 1 日自动恢复。
 set -euo pipefail
 
 DOMAIN=${DOMAIN:-dl.okuc.net}
-PORT=${PORT:-8443}
+PORT=${PORT:-443}
 [ -n "${CAP_GB:-}" ] && CAP_GB_SET=1
 CAP_GB=${CAP_GB:-200}
 REPO=haifengwubi/haifengwubi
@@ -64,7 +65,7 @@ for p in 80 "$PORT"; do
     die "$p 端口已被占用（见上面的进程），没有做任何改动。"
   fi
 done
-echo "80 和 $PORT 端口空着；443 不会动。"
+echo "80 和 $PORT 端口空着。"
 
 if [ "$first_run" -eq 1 ] && dpkg -s caddy >/dev/null 2>&1; then
   die "这台机器上已经装了 Caddy。为免打乱现有网站，脚本停在这里，没有做任何改动。"
@@ -228,14 +229,18 @@ CAPPED
 if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'okuc-dl-setup.sh' /etc/caddy/Caddyfile; then
   cp -f /etc/caddy/Caddyfile /etc/caddy/Caddyfile.okuc-dl.bak
 fi
+if [ "$PORT" = 443 ]; then site=$DOMAIN; else site=$DOMAIN:$PORT; fi
 cat > /etc/caddy/Caddyfile <<CADDYFILE
 # 海峰五笔下载点（由 okuc-dl-setup.sh 生成，重新运行该脚本会覆盖）
 {
 	http_port 80
 	https_port $PORT
+	servers {
+		protocols h1 h2
+	}
 }
 
-$DOMAIN:$PORT {
+$site {
 	tls {
 		issuer acme {
 			disable_tlsalpn_challenge
@@ -261,7 +266,7 @@ $DOMAIN:$PORT {
 }
 
 http://$DOMAIN {
-	redir https://$DOMAIN:$PORT{uri} permanent
+	redir https://$site{uri} permanent
 }
 CADDYFILE
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
@@ -333,13 +338,15 @@ resolved=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}')
 say "安装完成"
 # shellcheck disable=SC1111  # 下面是给人看的中文说明，引号是中文引号
 cat <<DONE
-  下载地址：https://$DOMAIN:$PORT/
-  还差一步：在 Cloudflare 里给 $DOMAIN 加一条 A 记录，指向 $ip，代理状态选“仅 DNS”（灰色云朵）。
+  下载地址：https://$site/
+  Cloudflare 里还要设好三处：
+    1. 给 $DOMAIN 加一条 A 记录，指向 $ip，代理状态选“已代理”（橙色云朵）；
+    2. SSL/TLS 加密模式选“完全（严格）”；
+    3. “始终使用 HTTPS”保持关闭（本机会自己把 http 转成 https），Bot Fight Mode（自动程序攻击模式）也保持关闭。
+  记录加好后不用再做别的，证书会自动申请。
 DONE
 if [ "$resolved" = "$ip" ]; then
-  echo "  $DOMAIN 已经指向本机，证书会在一两分钟内自动申请好。"
-else
-  echo "  $DOMAIN 目前还没指向本机。记录加好后不用再做别的，Caddy 会自动申请证书。"
+  echo "  注意：$DOMAIN 现在直接指向本机 IP，说明还没打开 Cloudflare 代理。"
 fi
 cat <<DONE
   若服务商另有防火墙（安全组），请放行 TCP 80 和 $PORT。
