@@ -8,10 +8,12 @@
 <title>海峰五笔</title>
 <meta name="description" content="海峰五笔 10.0.0，86 版与 98 版，收录 Unicode 18.0 的 105,988 个字符。提供 Windows、macOS、Linux 输入法和码表。">
 <style>
-:root{--paper:#fafbf9;--sky:#edf4f6;--ink:#122c41;--soft:#496174;--line:#c7d4da;--red:#af3727;--day:#ffffff;--blue:#215780;--sea:#103e64;--haze:#80a8be;--snow:#eef6f6;--serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root{--paper:#fcfdfe;--sky:#eff3f8;--ink:#172747;--soft:#4b5a70;--line:#cad3df;--red:#b13524;--blue:#20569c;--sky-top:#fffefb;--sky-mid:#fff0dc;--sky-low:#ffd8b9;--cloud-a:#e8918a;--cloud-m:#f09a6c;--cloud-b:#f3b65a;--o0:.25;--o1:.36;--o2:.4;--gs:.24;--sun-core:#fffef6;--sun-mid:#fffbe9;--sun-rim:#ffbe60;--sun-halo:#ffab56;--ha:.42;--sun-line:#f0c46c;--sl:.8;--hill0:#dfe8d9;--hill1:#acccb4;--hill2:#80b693;--hill3:#2b8064;--ridge:#104f40;--r0:.16;--r1:.28;--r2:.66;--r3:.6;--sea-top:#2b5eaa;--sea-low:#183e81;--foam:#c5e3ff;--wa:.83;--wb:.24;--serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
 @media(prefers-color-scheme:dark){
-:root{--paper:#0d1924;--sky:#142c40;--ink:#edf4f7;--soft:#acc3d1;--line:#354e60;--red:#ff9480;--day:#eef3f1;--blue:#a1d7f6;--sea:#061723;--haze:#5483a6;--snow:#91c2dd}
+:root{--paper:#101625;--sky:#1b263d;--ink:#eff3fc;--soft:#bcc9df;--line:#364661;--red:#ff9982;--blue:#9ac9ff;--sky-top:#101631;--sky-mid:#292b51;--sky-low:#69445d;--cloud-a:#e98a8e;--cloud-m:#f29a6a;--cloud-b:#f5be6a;--o0:.2;--o1:.28;--o2:.33;--gs:.16;--sun-core:#fff6dc;--sun-mid:#fff0cf;--sun-rim:#ffb35c;--sun-halo:#ff9a4c;--ha:.36;--sun-line:#ffe3ab;--sl:0;--hill0:#364b5a;--hill1:#305756;--hill2:#235b4f;--hill3:#123d36;--ridge:#84cda2;--r0:.14;--r1:.21;--r2:.43;--r3:.37;--sea-top:#1c4382;--sea-low:#0e234e;--foam:#85bbf7;--wa:.71;--wb:.19}
 }
+@media(max-width:760px){:root{--gs:.2}}
+@media(max-width:760px) and (prefers-color-scheme:dark){:root{--gs:.14}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.8 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
@@ -30,12 +32,11 @@ header{min-height:84px;flex-wrap:wrap;column-gap:1rem}
 nav{gap:.3rem clamp(1.3rem,3vw,3.5rem);font-size:.95rem;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .brand{font-size:1.25rem;letter-spacing:.1em;gap:.7rem;font-weight:700}
 #mark{width:40px;height:40px}
-.cover{background:linear-gradient(var(--paper),var(--sky) 70%)}
+.cover{background:var(--sky-top)}
 .hero{min-height:clamp(554px,44vw,750px);isolation:isolate;position:relative;overflow:hidden}
-#scape,#sun{position:absolute;z-index:-1}
-#scape{inset:0;width:100%;height:100%;display:block}
-#sun{width:min(15.8vw,264px);top:30%;left:62%;transform:translate(-50%,-50%);overflow:visible}
-#sun .disc{fill:var(--day);stroke:var(--haze);stroke-width:.5}
+.land,#sun{position:absolute;z-index:-1}
+.land{inset:0;width:100%;height:100%;display:block}
+#sun{width:23.85%;top:57.5%;left:55%;transform:translate(-50%,-50%);overflow:visible}
 .intro{padding:clamp(3.5rem,5.4vw,6rem) 0 clamp(8rem,13vw,13rem)}
 h1{font-size:clamp(3rem,5.6vw,6.2rem);line-height:1.24;margin:0 0 .35em -.04em;letter-spacing:.06em}
 .lead{font:1.45rem/1.7 var(--serif);letter-spacing:.06em}
@@ -65,8 +66,8 @@ nav a:nth-child(n+3){display:none}
 .brand{font-size:1.05rem;gap:.45rem}
 #mark{width:34px;height:34px}
 .hero{min-height:0;padding-bottom:62vw}
-#scape{inset:auto 0 0 auto;width:166%;height:63vw}
-#sun{top:auto;bottom:45vw;left:37%;width:25.6vw;transform:translate(-50%,50%)}
+.land{inset:auto 0 0 auto;width:166%;height:63vw}
+#sun{top:auto;bottom:27.4vw;left:25.5%;width:38.4vw;transform:translate(-50%,50%)}
 .intro{padding:2.8rem 0 0}
 h1{font-size:min(12.6vw,4.4rem)}
 .lead{font-size:1.1rem}
@@ -83,7 +84,7 @@ section p,li{line-height:1.95}
 #platform{border-bottom:1px solid var(--line);gap:clamp(1.1rem,3vw,3rem);font:1.2rem/1.6 var(--mono)}
 #platform button{margin-bottom:-1px}
 .files,.cmd,.links{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.2rem 0}
-.files a:not([href]),[data-file]:not([href]){cursor:not-allowed;background:none;border-color:var(--line);color:var(--soft);opacity:.6}
+.files a:not([href]),[data-file]:not([href]){cursor:not-allowed;background:none;border-color:var(--line);color:var(--soft);opacity:.9}
 #unicode a,.links a,#download>div:first-child a[href]{color:var(--blue);text-decoration:underline;text-underline-offset:.3em}
 .links{gap:2rem}
 #fonts{scroll-margin-top:1.5rem}
@@ -135,8 +136,10 @@ section>div:first-child{margin-bottom:1.5rem}
 <nav aria-label="主导航"><a href="#download">下载安装</a><a href="#unicode">收字范围</a><a href="#input">词库与设置</a><a href="#about">关于</a><a href="https://github.com/haifengwubi/haifengwubi">GitHub</a></nav>
 </header>
 <div class="hero">
-<svg id="sun" aria-hidden="true" viewBox="-64 -64 128 128"><defs><radialGradient id="glow"><stop offset=".44" style="stop-color:var(--day);stop-opacity:1"/><stop offset=".6" style="stop-color:var(--haze);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--haze);stop-opacity:0"/></radialGradient></defs><circle r="64" fill="url(#glow)"/><circle class="disc" r="30"/></svg>
-<svg id="scape" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"></svg>
+<svg id="sky" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"><defs><linearGradient id="skyg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset=".26" style="stop-color:var(--sky-top)"/><stop offset=".58" style="stop-color:var(--sky-mid)"/><stop offset=".77" style="stop-color:var(--sky-low)"/></linearGradient><linearGradient id="seag" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="600"><stop offset="0" style="stop-color:var(--sea-top)"/><stop offset="1" style="stop-color:var(--sea-low)"/></linearGradient></defs><rect width="1440" height="600" fill="url(#skyg)"/></svg>
+<svg id="clouds" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"><defs><linearGradient id="cg0"><stop offset="0" style="stop-color:var(--cloud-a);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--cloud-a)"/><stop offset=".75" style="stop-color:var(--cloud-a)"/><stop offset="1" style="stop-color:var(--cloud-a);stop-opacity:0"/></linearGradient><linearGradient id="cg1"><stop offset="0" style="stop-color:var(--cloud-m);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--cloud-m)"/><stop offset=".75" style="stop-color:var(--cloud-m)"/><stop offset="1" style="stop-color:var(--cloud-m);stop-opacity:0"/></linearGradient><linearGradient id="cg2"><stop offset="0" style="stop-color:var(--cloud-b);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--cloud-b)"/><stop offset=".75" style="stop-color:var(--cloud-b)"/><stop offset="1" style="stop-color:var(--cloud-b);stop-opacity:0"/></linearGradient><radialGradient id="cs0"><stop offset="0" style="stop-color:var(--cloud-a);stop-opacity:var(--gs)"/><stop offset="1" style="stop-color:var(--cloud-a);stop-opacity:0"/></radialGradient><radialGradient id="cs1"><stop offset="0" style="stop-color:var(--cloud-m);stop-opacity:var(--gs)"/><stop offset="1" style="stop-color:var(--cloud-m);stop-opacity:0"/></radialGradient><radialGradient id="cs2"><stop offset="0" style="stop-color:var(--cloud-b);stop-opacity:var(--gs)"/><stop offset="1" style="stop-color:var(--cloud-b);stop-opacity:0"/></radialGradient></defs><g id="glow-lines"></g></svg>
+<svg id="sun" aria-hidden="true" viewBox="-132.5 -95 265 190"><defs><radialGradient id="halo"><stop offset=".38" style="stop-color:var(--sun-halo);stop-opacity:var(--ha)"/><stop offset="1" style="stop-color:var(--sun-halo);stop-opacity:0"/></radialGradient><radialGradient id="disc"><stop offset="0" style="stop-color:var(--sun-core)"/><stop offset=".76" style="stop-color:var(--sun-mid)"/><stop offset="1" style="stop-color:var(--sun-rim)"/></radialGradient></defs><ellipse rx="132.5" ry="95" fill="url(#halo)"/><circle r="50" fill="url(#disc)" style="stroke:var(--sun-line);stroke-opacity:var(--sl);stroke-width:.8;vector-effect:non-scaling-stroke"/></svg>
+<svg id="scape" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"></svg>
 <div class="wrap intro">
 <h1>数码时代<br>延续华夏文脉</h1>
 <p class="lead">86 版与 98 版，<span>均可输入十万余个汉字。</span></p>
@@ -390,13 +393,8 @@ function landscape(){
  const rock=x=>sin(x/29)*11+cos(x/15)*6+sin(x/7)*4+sin(x/3.2)*2+sin(x*1.7)
  const small=innerWidth<=760
  const lines=small?26:38,waves=small?26:34
+ const path=(f,start,step)=>{let d='M';for(let x=start;x<=1440;x+=step)d+=x+' '+Math.round(f(x)*10)/10+' ';return d}
  let draw=''
- function layer(f,fill,stroke,opacity,width=1,start=0){
-  let d='M'
-  const step=start?(small?7.5:6):12
-  for(let x=start;x<=1440;x+=step)d+=x+' '+Math.round(f(x)*10)/10+' '
-  draw+=`<path d="${d}${fill?'V610H'+start+'Z':''}" fill="${fill?'var(--'+fill+')':'none'}" stroke="var(--${stroke})" stroke-width="${width}" opacity="${opacity}"/>`
- }
  const peaks=[
   x=>113*hill(x,821,160)+190*hill(x,1330,250)+37*hill(x,545,128),
   x=>182*hill(x,1440,250)+160*hill(x,980,166)+65*hill(x,725,126),
@@ -409,20 +407,46 @@ function landscape(){
    const a=peak(u)
    return 495+10*t-(a+min(a/60,1)*rock(u+j*53)*(1.2+sin(u/61)*.6))*(1-t)
   }
-  const start=j?390:300
-  layer(x=>profile(x,0),'sky','sky',1,1,start)
-  layer(x=>profile(x,0),j===3?'sea':'haze','haze',[.2,.35,.75,.88][j],1,start)
+  const start=j?390:300,step=small?7.5:6
+  draw+=`<path d="${path(x=>profile(x,0),start,step)}V610H${start}Z" fill="var(--hill${j})" stroke="var(--hill${j})"/>`
   for(let k=0;k<lines;k++){
    const t=k/lines
-   layer(x=>profile(x,t),null,j===3?'snow':'sea',[.16,.29,.86,.53][j]*(1-.84*t),small?2.1:1.7,start)
+   draw+=`<path d="${path(x=>profile(x,t),start,step)}" fill="none" stroke="var(--ridge)" stroke-width="${small?2.1:1.7}" style="opacity:calc(var(--r${j}) * ${(1-.84*t).toFixed(3)})"/>`
   }
  })
  for(let i=0;i<=waves;i++){
   const t=i/waves,k=48*t
-  layer(x=>478+t*177+sin(x/74+k*.16)*8-(24+26*t)*hill(x,50+242*t,245)-20*hill(x,865-565*t,176)+cos(x/23-k*.15)*1.2,k===0?'sea':null,'snow',k===0?1:.9-.62*t,small?2:1.5)
+  const d=path(x=>478+t*177+sin(x/74+k*.16)*8-(24+26*t)*hill(x,50+242*t,245)-20*hill(x,865-565*t,176)+cos(x/23-k*.15)*1.2,0,12)
+  draw+=i?`<path d="${d}" fill="none" stroke="var(--foam)" stroke-width="${small?2:1.5}" style="opacity:calc(var(--wa) + (var(--wb) - var(--wa)) * ${t.toFixed(3)})"/>`
+   :`<path d="${d}V610H0Z" fill="url(#seag)" stroke="var(--foam)" stroke-width="${small?2:1.5}"/>`
  }
  $('#scape').innerHTML=draw
 }
+function dawn(){
+ const {sin}=Math
+ const small=innerWidth<=760
+ const box=$('#clouds').getBoundingClientRect()
+ // 画幅百分比换算成画布横坐标；手机上画布右对齐、两侧裁切，按可见部分换算
+ const ux=p=>box.width?((p/100*innerWidth)-box.left)/box.width*1440:p/100*1440
+ // [起点%, 终点%, 纵向%, 线数, 颜色, 透明度]
+ const bands=small?[[8,56,27,3,0,'--o0'],[2,47,37,5,1,'--o1']]
+  :[[56,74,25,3,0,'--o0'],[46,71,32.5,5,1,'--o1'],[47,62,43,3,2,'--o2']]
+ const len3=[.84,1,.9],len5=[.7,.93,1,.86,.64],shift=[-.06,.03,-.02,.05,-.04]
+ const gap=small?4.9:5.2
+ let draw=''
+ bands.forEach(([a,b,y,n,c,o],k)=>{
+  const x0=ux(a),x1=ux(b),mid=(x0+x1)/2,half=(x1-x0)/2,cy=y/100*600
+  draw+=`<ellipse cx="${Math.round(mid)}" cy="${cy}" rx="${Math.round(half*1.035)}" ry="${Math.round(n*gap*1.35)}" fill="url(#cs${c})"/>`
+  for(let i=0;i<n;i++){
+   const w=(n===3?len3:len5)[i],cx=mid+shift[i]*half,yy=cy+(i-(n-1)/2)*gap
+   let d='M'
+   for(let x=cx-half*w;x<=cx+half*w;x+=small?10:8)d+=Math.round(x)+' '+Math.round((yy+sin(x/140+k*2.1+i*.6)*2.4)*10)/10+' '
+   draw+=`<path d="${d}" fill="none" stroke="url(#cg${c})" stroke-width="${small?.75:1.2}" vector-effect="non-scaling-stroke" stroke-linecap="round" style="opacity:var(${o})"/>`
+  }
+ })
+ $('#glow-lines').innerHTML=draw
+}
+dawn()
 landscape()
 </script>
 </body>
