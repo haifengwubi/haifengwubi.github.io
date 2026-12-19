@@ -1,26 +1,30 @@
 #!/bin/bash
-# 海峰五笔下载点 dl.okuc.net 安装脚本（Ubuntu 24.04）
+# 海峰五笔网站 okuc.net 安装脚本（Ubuntu / Debian）
 #
 # 用法（以 root 运行）：
-#   安装或更新：bash okuc-dl-setup.sh
-#   卸载：      bash okuc-dl-setup.sh --remove
-# 可选参数（环境变量）：DOMAIN=dl.okuc.net  PORT=443  CAP_GB=200
+#   安装或更新：bash okuc-setup.sh
+#   卸载：      bash okuc-setup.sh --remove
+# 可选参数（环境变量）：DOMAIN=okuc.net  PORT=443  CAP_GB=200
 #
 # 做的事：
-#   1. 装 Caddy（官方软件源）。网站只用 80 和 443 两个 TCP 端口：80 用来申请 HTTPS 证书、把 http 转到 https，
-#      443 提供下载（443 被占用时可用 PORT 改用别的端口）。Docker 和代理的设置都不动。
-#      下载点放在 Cloudflare 代理之后，访客看到的是 Cloudflare 的地址，本机 IP 不会出现在域名记录里。
-#   2. 每 10 分钟查一次 GitHub 上的最新版，有新版就下载全部文件，逐个核对大小和 SHA-256，核对无误才上线；
-#      只保留最近两版。下载地址：https://dl.okuc.net/文件名（最新版）、https://dl.okuc.net/v版本号/文件名。
-#   3. 每小时统计本月本机发出的下载流量，超过上限（默认 200 GB）就把下载转到 GitHub，下月 1 日自动恢复。
+#   1. 装 Caddy（官方软件源）。网站只用 TCP 80 和 443：80 用来申请 HTTPS 证书、把 http 转到 https，
+#      443 提供网页和下载。不开 HTTP/3，不占 UDP 端口。Docker 和代理的设置一概不动。
+#      网站放在 Cloudflare 代理之后，本机 IP 不出现在域名记录里。
+#   2. 主页 https://okuc.net/ ：每 10 分钟查一次 GitHub 上主页仓库的 main 分支，有更新就取下整份文件，齐全才换上。
+#      www.okuc.net 转到 okuc.net。
+#   3. 下载 https://okuc.net/Software/ ：每 10 分钟查一次 GitHub 上的最新正式版，有新版就下载全部文件，
+#      逐个核对大小和 SHA-256，无误才上线；只留最近两版。
+#      最新版：https://okuc.net/Software/文件名；指定版本：https://okuc.net/Software/v版本号/文件名。
+#   4. 每小时统计本月本机发出的流量，超过上限（默认 200 GB）就把下载转到 GitHub，下月 1 日自动恢复。
 set -euo pipefail
 
-DOMAIN=${DOMAIN:-dl.okuc.net}
+DOMAIN=${DOMAIN:-okuc.net}
 PORT=${PORT:-443}
 [ -n "${CAP_GB:-}" ] && CAP_GB_SET=1
 CAP_GB=${CAP_GB:-200}
 REPO=haifengwubi/haifengwubi
 ROOT=/srv/okuc-dl
+SITE=/srv/okuc-site
 CONF=/etc/okuc-dl
 
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -30,19 +34,21 @@ die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 # ---------------------------------------------------------------- 卸载
 if [ "${1:-}" = "--remove" ]; then
-  say "卸载海峰五笔下载点"
-  systemctl disable --now okuc-dl-sync.timer okuc-dl-cap.timer 2>/dev/null || true
-  rm -f /etc/systemd/system/okuc-dl-sync.{service,timer} /etc/systemd/system/okuc-dl-cap.{service,timer}
+  say "卸载海峰五笔网站"
+  systemctl disable --now okuc-site-sync.timer okuc-dl-sync.timer okuc-dl-cap.timer 2>/dev/null || true
+  rm -f /etc/systemd/system/okuc-{site-sync,dl-sync,dl-cap}.{service,timer}
   systemctl daemon-reload
-  rm -f /usr/local/bin/okuc-dl-sync /usr/local/bin/okuc-dl-cap
+  rm -f /usr/local/bin/okuc-site-sync /usr/local/bin/okuc-dl-sync /usr/local/bin/okuc-dl-cap
   rm -f /etc/caddy/okuc-dl-serve.caddy /etc/caddy/okuc-dl-capped.caddy /etc/caddy/okuc-dl-mode.caddy
   if [ -f /etc/caddy/Caddyfile.okuc-dl.bak ]; then
     mv -f /etc/caddy/Caddyfile.okuc-dl.bak /etc/caddy/Caddyfile
   fi
   if dpkg -s caddy >/dev/null 2>&1 && [ -f "$CONF/caddy-installed-by-us" ]; then
     apt-get remove -y caddy
+  elif systemctl is-active --quiet caddy 2>/dev/null; then
+    systemctl reload caddy || true
   fi
-  rm -rf "$CONF" "$ROOT"
+  rm -rf "$CONF" "$ROOT" "$SITE"
   userdel okucdl 2>/dev/null || true
   say "已卸载。"
   exit 0
@@ -93,15 +99,60 @@ if [ ! -f "$CONF/cap-gb" ] || [ -n "${CAP_GB_SET:-}" ]; then echo "$CAP_GB" > "$
 
 # ---------------------------------------------------------------- 用户与目录
 id okucdl >/dev/null 2>&1 || useradd --system --home-dir "$ROOT" --shell /usr/sbin/nologin okucdl
-mkdir -p "$ROOT/www" "$ROOT/tmp"
-chown -R okucdl:okucdl "$ROOT"
-chmod 755 "$ROOT" "$ROOT/www"
-chmod 700 "$ROOT/tmp"
+mkdir -p "$ROOT/www" "$ROOT/tmp" "$SITE/tmp"
+chown -R okucdl:okucdl "$ROOT" "$SITE"
+chmod 755 "$ROOT" "$ROOT/www" "$SITE"
+chmod 700 "$ROOT/tmp" "$SITE/tmp"
 
-# ---------------------------------------------------------------- 同步脚本
+# ---------------------------------------------------------------- 主页同步脚本
+cat > /usr/local/bin/okuc-site-sync <<'SITESYNC'
+#!/bin/bash
+# 从 GitHub 同步主页：有新提交才下载，文件齐全才换上，保留上一份
+set -euo pipefail
+SITE_REPO=${SITE_REPO:-haifengwubi/haifengwubi.github.io}
+SITE_REF=${SITE_REF:-main}
+SHA_URL=${SHA_URL:-https://api.github.com/repos/$SITE_REPO/commits/$SITE_REF}
+TAR_URL=${TAR_URL:-https://codeload.github.com/$SITE_REPO/tar.gz}
+SITE=${SITE:-/srv/okuc-site}
+KEEP=${KEEP:-2}
+umask 022
+
+sha=$(curl -fsS --retry 3 --max-time 60 -H 'Accept: application/vnd.github.sha' "$SHA_URL") \
+  || { echo "暂时读不到 GitHub 上的主页，下次再试" >&2; exit 0; }
+[[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo "读到的主页版本号不对，下次再试" >&2; exit 0; }
+[ "$(readlink "$SITE/current" 2>/dev/null)" = "$sha" ] && exit 0
+
+if [ ! -f "$SITE/$sha/index.html" ]; then
+  tmp=$(mktemp -d "$SITE/tmp/${sha:0:12}.XXXXXX")
+  trap 'rm -rf "$tmp"' EXIT
+  if ! curl -fsSL --retry 3 --max-time 300 "$TAR_URL/$sha" | tar -xzf - -C "$tmp" --strip-components=1 --no-same-owner; then
+    echo "主页文件没有下载完整，下次再试" >&2
+    exit 0
+  fi
+  find "$tmp" -type l -delete          # 不留符号链接，免得指到网站以外的文件
+  [ -f "$tmp/index.html" ] || { echo "取到的主页文件里没有 index.html，没有换上" >&2; exit 1; }
+  chmod -R u=rwX,go=rX "$tmp"
+  rm -rf "${SITE:?}/$sha"
+  mv "$tmp" "$SITE/$sha"
+  trap - EXIT
+fi
+touch "$SITE/$sha"
+ln -sfn "$sha" "$SITE/.current.new"
+mv -Tf "$SITE/.current.new" "$SITE/current"
+echo "主页已换成 ${sha:0:7}"
+
+# 只留最近几份
+find "$SITE" -mindepth 1 -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9a-f]{40}' -printf '%T@ %f\n' \
+  | sort -rn | tail -n +"$((KEEP + 1))" | while read -r _ old; do
+      [ "$old" = "$sha" ] || rm -rf "${SITE:?}/$old"
+    done
+SITESYNC
+chmod 755 /usr/local/bin/okuc-site-sync
+
+# ---------------------------------------------------------------- 下载同步脚本
 cat > /usr/local/bin/okuc-dl-sync <<'SYNC'
 #!/bin/bash
-# 从 GitHub 同步海峰五笔最新版到下载点；核对无误才上线，只保留最近两版
+# 从 GitHub 同步海峰五笔最新版到下载目录；核对无误才上线，只保留最近两版
 set -euo pipefail
 REPO=${REPO:-haifengwubi/haifengwubi}
 API=${API:-https://api.github.com/repos/$REPO/releases/latest}
@@ -159,18 +210,19 @@ mv -f "$WWW/.latest.json.new" "$WWW/latest.json"
 find "$WWW" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -V | head -n -"$KEEP" \
   | while read -r old; do rm -rf "${WWW:?}/$old"; done
 
-# 下载点首页：当前版本与文件清单
+# 下载目录首页：当前版本与文件清单
 {
   printf '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-  printf '<title>海峰五笔下载点</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}'
+  printf '<title>海峰五笔下载</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}'
   printf 'td{padding:.2rem 1rem .2rem 0}code{font-size:.8rem;word-break:break-all;color:#555}</style>'
-  printf '<h1>海峰五笔下载点</h1><p>当前版本 %s。主页：<a href="https://okuc.net/">okuc.net</a></p><table>' "${tag#v}"
+  printf '<h1>海峰五笔下载</h1><p>当前版本 %s。<a href="https://okuc.net/">回到主页</a></p><table>' "${tag#v}"
   while read -r sum name; do
     size=$(stat -c%s "$WWW/$tag/$name")
     printf '<tr><td><a href="%s">%s</a></td><td>%s KB</td></tr><tr><td colspan="2"><code>SHA-256 %s</code></td></tr>' \
       "$name" "$name" "$(( (size+1023)/1024 ))" "$sum"
   done < "$WWW/$tag/SHA256SUMS.txt"
-  printf '</table></html>\n'
+  printf '</table><p>下载不顺时，可到 <a href="https://github.com/%s/releases/tag/%s">GitHub 发布页</a> 下载同样的文件。</p></html>\n' \
+    "$REPO" "$tag"
 } > "$WWW/.index.html.new"
 mv -f "$WWW/.index.html.new" "$WWW/index.html"
 SYNC
@@ -179,7 +231,7 @@ chmod 755 /usr/local/bin/okuc-dl-sync
 # ---------------------------------------------------------------- 流量上限脚本
 cat > /usr/local/bin/okuc-dl-cap <<'CAP'
 #!/bin/bash
-# 统计本月下载点发出的流量；超过上限就把下载转到 GitHub，月初自动恢复
+# 统计本月本机发出的流量；超过上限就把下载转到 GitHub，月初自动恢复
 set -euo pipefail
 CONF=${CONF:-/etc/okuc-dl}
 LOGS=${LOGS:-/var/log/caddy}
@@ -187,7 +239,7 @@ CADDY=${CADDY:-/etc/caddy}
 cap=$(cat "$CONF/cap-gb" 2>/dev/null || echo 200)
 start=$(date -d "$(date +%Y-%m-01) 00:00:00" +%s)
 bytes=$(
-  for f in "$LOGS"/okuc-dl*.log*; do
+  for f in "$LOGS"/okuc*.access*.log*; do
     [ -e "$f" ] || continue
     case $f in *.gz) zcat -f "$f" ;; *) cat "$f" ;; esac
   done | jq -R --argjson s "$start" 'fromjson? | select((.ts // 0) >= $s) | (.size // 0)' \
@@ -209,8 +261,8 @@ CAP
 chmod 755 /usr/local/bin/okuc-dl-cap
 
 # ---------------------------------------------------------------- Caddy 配置
-cat > /etc/caddy/okuc-dl-serve.caddy <<'SERVE'
-root * /srv/okuc-dl/www
+cat > /etc/caddy/okuc-dl-serve.caddy <<SERVE
+root * $ROOT/www
 header Cache-Control "public, max-age=300"
 file_server
 SERVE
@@ -223,15 +275,15 @@ route {
 	redir * https://github.com/$REPO/releases/latest 302
 }
 CAPPED
-[ -f /etc/caddy/okuc-dl-mode.caddy ] || cp /etc/caddy/okuc-dl-serve.caddy /etc/caddy/okuc-dl-mode.caddy
 [ -f "$CONF/mode" ] || echo serve > "$CONF/mode"
+cp -f "/etc/caddy/okuc-dl-$(cat "$CONF/mode").caddy" /etc/caddy/okuc-dl-mode.caddy
 
-if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'okuc-dl-setup.sh' /etc/caddy/Caddyfile; then
+if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'okuc-setup.sh\|okuc-dl-setup.sh' /etc/caddy/Caddyfile; then
   cp -f /etc/caddy/Caddyfile /etc/caddy/Caddyfile.okuc-dl.bak
 fi
-if [ "$PORT" = 443 ]; then site=$DOMAIN; else site=$DOMAIN:$PORT; fi
+if [ "$PORT" = 443 ]; then site=$DOMAIN; www=www.$DOMAIN; else site=$DOMAIN:$PORT; www=www.$DOMAIN:$PORT; fi
 cat > /etc/caddy/Caddyfile <<CADDYFILE
-# 海峰五笔下载点（由 okuc-dl-setup.sh 生成，重新运行该脚本会覆盖）
+# 海峰五笔网站（由 okuc-setup.sh 生成，重新运行该脚本会覆盖）
 {
 	http_port 80
 	https_port $PORT
@@ -240,32 +292,63 @@ cat > /etc/caddy/Caddyfile <<CADDYFILE
 	}
 }
 
-$site {
+(cert) {
 	tls {
 		issuer acme {
 			disable_tlsalpn_challenge
 		}
 	}
+}
+
+$site {
+	import cert
 	log {
-		output file /var/log/caddy/okuc-dl.access.log {
+		output file /var/log/caddy/okuc.access.log {
 			roll_size 100MiB
 			roll_keep 24
 		}
 		format json
 	}
-	@meta path / /index.html /latest.json
-	handle @meta {
-		root * /srv/okuc-dl/www
-		header Cache-Control "no-cache"
-		header /latest.json Access-Control-Allow-Origin *
-		file_server
+	encode zstd gzip
+
+	# 下载：/Software/ 下是最新版文件、各版本目录、文件清单和 latest.json
+	redir /Software /Software/ 308
+	handle_path /Software/* {
+		root * $ROOT/www
+		@meta path / /index.html /latest.json
+		handle @meta {
+			header Cache-Control "no-cache"
+			header /latest.json Access-Control-Allow-Origin *
+			file_server
+		}
+		handle {
+			import /etc/caddy/okuc-dl-mode.caddy
+		}
 	}
+
+	# 主页：从 GitHub 同步来的主页仓库文件
 	handle {
-		import /etc/caddy/okuc-dl-mode.caddy
+		root * $SITE/current
+		header Cache-Control "public, max-age=300"
+		file_server {
+			hide .*
+		}
+	}
+
+	handle_errors 404 {
+		root * $SITE/current
+		header Cache-Control "no-cache"
+		rewrite * /404.html
+		file_server
 	}
 }
 
-http://$DOMAIN {
+$www {
+	import cert
+	redir https://$site{uri} permanent
+}
+
+http://$DOMAIN, http://www.$DOMAIN {
 	redir https://$site{uri} permanent
 }
 CADDYFILE
@@ -273,9 +356,33 @@ caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1
   || { caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; die "Caddy 配置校验失败。"; }
 
 # ---------------------------------------------------------------- 定时任务
+cat > /etc/systemd/system/okuc-site-sync.service <<'UNIT'
+[Unit]
+Description=海峰五笔网站：从 GitHub 同步主页
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=okucdl
+Nice=10
+ExecStart=/usr/local/bin/okuc-site-sync
+UNIT
+cat > /etc/systemd/system/okuc-site-sync.timer <<'UNIT'
+[Unit]
+Description=海峰五笔网站：每 10 分钟同步一次主页
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=10min
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
+UNIT
 cat > /etc/systemd/system/okuc-dl-sync.service <<'UNIT'
 [Unit]
-Description=海峰五笔下载点：从 GitHub 同步最新版
+Description=海峰五笔网站：从 GitHub 同步最新版下载
 Wants=network-online.target
 After=network-online.target
 
@@ -287,7 +394,7 @@ ExecStart=/usr/local/bin/okuc-dl-sync
 UNIT
 cat > /etc/systemd/system/okuc-dl-sync.timer <<'UNIT'
 [Unit]
-Description=海峰五笔下载点：每 10 分钟同步一次
+Description=海峰五笔网站：每 10 分钟同步一次下载
 
 [Timer]
 OnBootSec=2min
@@ -299,7 +406,7 @@ WantedBy=timers.target
 UNIT
 cat > /etc/systemd/system/okuc-dl-cap.service <<'UNIT'
 [Unit]
-Description=海峰五笔下载点：统计本月流量
+Description=海峰五笔网站：统计本月流量
 
 [Service]
 Type=oneshot
@@ -307,7 +414,7 @@ ExecStart=/usr/local/bin/okuc-dl-cap
 UNIT
 cat > /etc/systemd/system/okuc-dl-cap.timer <<'UNIT'
 [Unit]
-Description=海峰五笔下载点：每小时统计一次流量
+Description=海峰五笔网站：每小时统计一次流量
 
 [Timer]
 OnCalendar=hourly
@@ -328,9 +435,11 @@ fi
 # ---------------------------------------------------------------- 启动
 systemctl enable caddy >/dev/null 2>&1
 systemctl restart caddy
-systemctl enable --now okuc-dl-sync.timer okuc-dl-cap.timer >/dev/null
+systemctl enable --now okuc-site-sync.timer okuc-dl-sync.timer okuc-dl-cap.timer >/dev/null
 /usr/local/bin/okuc-dl-cap >/dev/null || true
-sudo -u okucdl /usr/local/bin/okuc-dl-sync || true
+say "同步主页和下载"
+runuser -u okucdl -- /usr/local/bin/okuc-site-sync || true
+runuser -u okucdl -- /usr/local/bin/okuc-dl-sync || true
 touch "$CONF/installed"
 
 ip=$(curl -fsS4 --max-time 10 https://api.ipify.org 2>/dev/null || echo "本机公网 IP")
@@ -338,11 +447,12 @@ resolved=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}')
 say "安装完成"
 # shellcheck disable=SC1111  # 下面是给人看的中文说明，引号是中文引号
 cat <<DONE
-  下载地址：https://$site/
-  Cloudflare 里还要设好三处：
-    1. 给 $DOMAIN 加一条 A 记录，指向 $ip，代理状态选“已代理”（橙色云朵）；
+  主页：https://$site/
+  下载：https://$site/Software/
+  Cloudflare 里 $DOMAIN 这个域名还要设好三处：
+    1. DNS：$DOMAIN 加一条 A 记录指向 $ip，www 加一条 CNAME 指向 $DOMAIN，两条都选“已代理”（橙色云朵）；
     2. SSL/TLS 加密模式选“完全（严格）”；
-    3. “始终使用 HTTPS”保持关闭（本机会自己把 http 转成 https），Bot Fight Mode（自动程序攻击模式）也保持关闭。
+    3. “始终使用 HTTPS”和 Bot Fight Mode（自动程序攻击模式）保持关闭。
   记录加好后不用再做别的，证书会自动申请。
 DONE
 if [ "$resolved" = "$ip" ]; then
@@ -350,7 +460,7 @@ if [ "$resolved" = "$ip" ]; then
 fi
 cat <<DONE
   若服务商另有防火墙（安全组），请放行 TCP 80 和 $PORT。
-  查看同步记录：journalctl -u okuc-dl-sync -n 20
+  查看同步记录：journalctl -u okuc-site-sync -u okuc-dl-sync -n 20
   查看本月流量：okuc-dl-cap
   改流量上限：  echo 300 > $CONF/cap-gb   （单位 GB）
 DONE

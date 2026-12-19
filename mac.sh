@@ -4,7 +4,7 @@
 # 用法（在“终端”里运行）：
 #   curl -fsSL https://okuc.net/mac.sh | bash
 #
-# 先从 dl.okuc.net 下载最新版，下不到再从 GitHub 下载；核对 SHA-256 无误后，
+# 先从 okuc.net 下载最新版，下不到再从 GitHub 下载；核对 SHA-256 无误后，
 # 装到 ~/Library/Input Methods，并启用“海峰五笔”输入法。
 # 用终端下载的文件不带“来自互联网”的标记，所以不会弹出“无法验证”的提示。
 set -euo pipefail
@@ -26,7 +26,7 @@ fetch() {
 echo "正在下载海峰五笔……"
 if [ -n "${HFWB_URL:-}" ]; then
   curl -fL --progress-bar -o "$tmp/$file" "$HFWB_URL"
-elif fetch https://dl.okuc.net; then
+elif fetch https://okuc.net/Software; then
   :
 elif echo "改从 GitHub 下载……" && fetch https://github.com/haifengwubi/haifengwubi/releases/latest/download; then
   :

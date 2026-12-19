@@ -173,7 +173,7 @@ section>div:first-child{margin-bottom:1.5rem}
 <p>系统原生 InputMethodKit 输入法。两种安装方式都只装在当前账户下，无需管理员密码。</p>
 <h3>终端安装</h3>
 <p>在终端中运行以下命令，可免去双击安装时的系统拦截。</p>
-<div class="cmd"><code id="command">curl -fsSL https://haifengwubi.github.io/mac.sh | bash</code><button id="copy" aria-live="polite">复制</button></div>
+<div class="cmd"><code id="command">curl -fsSL https://okuc.net/mac.sh | bash</code><button id="copy" aria-live="polite">复制</button></div>
 <h3>使用安装包</h3>
 <div class="files"><a data-file="HaifengWubi-macOS.zip" aria-disabled="true">下载 macOS 安装包</a></div>
 <p>解压后双击“海峰五笔”。安装包没有苹果开发者签名，首次双击会被拦下。确认文件来源后，到“系统设置 → 隐私与安全性”点“仍要打开”。</p>
@@ -293,11 +293,11 @@ if(REL){
  const show=v=>all('.status').forEach(e=>e.textContent=v.version+' · '+v.date)
  show(REL)
  all('[data-file]').forEach(a=>{
-  a.href='https://dl.okuc.net/'+a.dataset.file
+  a.href='https://okuc.net/Software/'+a.dataset.file
   a.removeAttribute('aria-disabled')
  })
  $('#gh-dl').hidden=false
- fetch('https://dl.okuc.net/latest.json',{cache:'no-store'})
+ fetch('https://okuc.net/Software/latest.json',{cache:'no-store'})
   .then(r=>r.ok?r.json():null).then(v=>{if(v&&v.version&&v.date)show(v)}).catch(()=>{})
 }
 $('#copy').onclick=async function(){
