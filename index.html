@@ -1,442 +1,429 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>海峰五笔</title>
-<meta name="description" content="海峰五笔：收录十万多个 Unicode 汉字的五笔输入法，86、98 两版，装成系统自带的输入法。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/haifengwubi.svg" type="image/svg+xml">
+<title>海峰五笔</title>
+<meta name="description" content="海峰五笔 10.0.0，86 版与 98 版，收录 Unicode 18.0 的 105,988 个字符。提供 Windows、macOS、Linux 输入法和码表。">
 <style>
-  :root {
-    --paper: #ffffff;
-    --ink: #222426;
-    --muted: #686d73;
-    --line: #e2e4e7;
-    --v86: #1f5aa6;
-    --v98: #b3261e;
-    --accent: var(--v86);
-    --song: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "SimSun", serif;
-    --sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;
-  }
-  body[data-v="98"] { --accent: var(--v98); }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: 16px/1.75 var(--sans);
-  }
-  a { color: var(--accent); text-underline-offset: 3px; }
-  a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.5rem; }
-
-  /* 顶栏 */
-  .top { display: flex; align-items: center; gap: .75rem; padding: 1.25rem 0; }
-  .top img { width: 28px; height: 28px; }
-  .top .name { font-weight: 600; letter-spacing: .05em; margin-right: auto; }
-  .top a { color: var(--ink); text-decoration: none; font-size: .95rem; }
-  .top a:hover { color: var(--accent); }
-
-  /* 首屏：字与码 */
-  .hero { padding: 3.5rem 0 4rem; }
-  .glyphs { display: flex; flex-wrap: wrap; gap: 1.25rem 2.25rem; margin: 0; }
-  .glyph { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
-  .glyph .zi {
-    font-family: var(--song);
-    font-size: clamp(4.5rem, 13vw, 9rem);
-    line-height: 1;
-    font-weight: 400;
-  }
-  .keys { display: flex; gap: .3rem; min-height: 2.3rem; }
-  .key {
-    display: inline-grid; place-items: center;
-    width: 2.1rem; height: 2.1rem;
-    border: 1px solid #c9ccd1; border-bottom-width: 3px; border-radius: 6px;
-    font: 600 .95rem/1 var(--sans); color: var(--ink); background: #fafbfc;
-    text-transform: uppercase;
-  }
-  .key.new { border-color: var(--accent); color: var(--accent); }
-  .lead { max-width: 34em; font-size: 1.2rem; margin: 2.75rem 0 1.5rem; }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
-
-  .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-  .switch button {
-    border: 0; background: none; color: var(--muted); cursor: pointer;
-    font: 600 1rem/1 var(--sans); padding: .55rem 1.1rem; border-radius: 999px;
-  }
-  .switch button[aria-pressed="true"] { color: #fff; }
-  .switch button[data-v="86"][aria-pressed="true"] { background: var(--v86); }
-  .switch button[data-v="98"][aria-pressed="true"] { background: var(--v98); }
-
-  .btn {
-    display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
-    font-weight: 600; padding: .8rem 1.4rem; border-radius: 8px;
-  }
-  .words { color: var(--muted); font-size: .95rem; margin-top: 1.25rem; max-width: none; }
-  .words code { font: 600 .9rem var(--sans); color: var(--ink); background: #f1f3f5; padding: .1rem .4rem; border-radius: 4px; text-transform: uppercase; }
-
-  /* 正文各节 */
-  section { border-top: 1px solid var(--line); padding: 3rem 0; }
-  h2 { font-family: var(--song); font-weight: 600; font-size: 1.9rem; line-height: 1.3; margin: 0 0 1.25rem; }
-  h3 { font-size: 1.05rem; margin: 0 0 .35rem; }
-  p { margin: 0 0 1rem; max-width: 40em; }
-  .meta { color: var(--muted); font-size: .95rem; }
-
-  .dl { width: 100%; border-collapse: collapse; margin: .5rem 0 1rem; }
-  .dl th, .dl td { text-align: left; padding: .9rem .5rem .9rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .dl th { font-weight: 600; width: 34%; }
-  .dl td a { margin-right: 1.25rem; font-weight: 600; }
-  .dl tr.mine th::after { content: "你的系统"; margin-left: .6rem; font-size: .75rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 .35rem; vertical-align: 2px; }
-  .dl .note { color: var(--muted); font-size: .9rem; display: block; font-weight: 400; }
-  .dl .note a { margin-right: 0; font-weight: 400; }
-  .dl .cmd { margin-bottom: .35rem; }
-
-  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 2rem 2.5rem; }
-  ol.tiers { margin: .5rem 0 0; padding-left: 1.5rem; max-width: 40em; }
-  ol.tiers li { padding: .2rem 0; }
-  .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0 0 1.75rem; }
-  .facts div { font-size: .95rem; color: var(--muted); }
-  .facts b { display: block; font-family: var(--song); font-size: 2.2rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
-
-  h3.sub { font-size: 1.1rem; margin: 2.25rem 0 .5rem; }
-  .en { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; line-height: 1.4; }
-  .blocks { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  .blocks th, .blocks td { text-align: left; padding: .55rem 1rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .blocks thead th { color: var(--muted); font-size: .85rem; font-weight: 600; }
-  .blocks .num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .blocks .cp { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .blocks tfoot td { font-weight: 600; border-bottom: 0; }
-  .symblocks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: 2.5rem; font-size: .95rem; }
-  .symblocks li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
-  .symblocks .n { font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-  .cmd { display: flex; align-items: center; gap: .5rem; max-width: 34rem; background: #f4f5f7; border: 1px solid var(--line); border-radius: 8px; padding: .45rem .5rem .45rem .75rem; }
-  .cmd code { flex: 1; font: .9rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; white-space: nowrap; }
-  .copy { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: .25rem .7rem; font: 600 .85rem var(--sans); color: var(--ink); cursor: pointer; }
-  .copy:hover { border-color: var(--accent); color: var(--accent); }
-
-  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .9rem; }
-  footer p { max-width: none; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .typing .key { animation: press .18s ease-out both; }
-    @keyframes press { from { transform: translateY(-3px); opacity: 0; } to { transform: none; opacity: 1; } }
-  }
-  @media (max-width: 40rem) {
-    .hero { padding: 2rem 0 3rem; }
-    .glyphs { gap: 1rem 1.25rem; }
-    .key { width: 1.75rem; height: 1.75rem; font-size: .8rem; }
-    .dl th { width: auto; display: block; border-bottom: 0; padding-bottom: 0; }
-    .dl td { display: block; }
-    .blocks thead { display: none; }
-    .blocks tr { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; padding: .55rem 0; border-bottom: 1px solid var(--line); }
-    .blocks td { padding: 0; border: 0; }
-    .blocks td:first-child { grid-column: 1; grid-row: 1; }
-    .blocks td.cp { grid-column: 1; grid-row: 2; font-size: .8rem; }
-    .blocks td.num { grid-column: 2; grid-row: 1; }
-    .blocks tfoot tr { border-bottom: 0; }
-  }
+:root{--paper:#fafbf9;--sky:#edf4f6;--ink:#122c41;--soft:#496174;--line:#c7d4da;--red:#af3727;--day:#ffffff;--blue:#215780;--sea:#103e64;--haze:#80a8be;--snow:#eef6f6;--serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+@media(prefers-color-scheme:dark){
+:root{--paper:#0d1924;--sky:#142c40;--ink:#edf4f7;--soft:#acc3d1;--line:#354e60;--red:#ff9480;--day:#eef3f1;--blue:#a1d7f6;--sea:#061723;--haze:#5483a6;--snow:#91c2dd}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.8 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+a,button,summary{color:inherit;cursor:pointer;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;padding:0;border:0}
+a:hover,button:hover,summary:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+h1,h2{font-family:var(--serif)}
+code{font-family:var(--mono)}
+.wrap{width:min(86%,1240px);margin:auto}
+header,nav,.brand,.action,.switch,.files,footer{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{min-height:84px;flex-wrap:wrap;column-gap:1rem}
+nav{gap:.3rem clamp(1.3rem,3vw,3.5rem);font-size:.95rem;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.brand{font-size:1.25rem;letter-spacing:.1em;gap:.7rem;font-weight:700}
+#mark{width:40px;height:40px}
+.cover{background:linear-gradient(var(--paper),var(--sky) 70%)}
+.hero{min-height:clamp(554px,44vw,750px);isolation:isolate;position:relative;overflow:hidden}
+#scape,#sun{position:absolute;z-index:-1}
+#scape{inset:0;width:100%;height:100%;display:block}
+#sun{width:min(15.8vw,264px);top:30%;left:62%;transform:translate(-50%,-50%);overflow:visible}
+#sun .disc{fill:var(--day);stroke:var(--haze);stroke-width:.5}
+.intro{padding:clamp(3.5rem,5.4vw,6rem) 0 clamp(8rem,13vw,13rem)}
+h1{font-size:clamp(3rem,5.6vw,6.2rem);line-height:1.24;margin:0 0 .35em -.04em;letter-spacing:.06em}
+.lead{font:1.45rem/1.7 var(--serif);letter-spacing:.06em}
+.lead span{display:inline-block}
+.action{gap:1.45rem;margin-top:1.85rem}
+.cta,.files a,#copy{display:inline-block;border:1px solid var(--ink);border-radius:4px;line-height:1.5;padding:.7rem 1.2rem;font-weight:600}
+.cta,.files a:only-child{background:var(--ink);color:var(--paper)}
+.alt a:only-child{background:none;color:var(--ink)}
+.cta{padding:.95rem 2rem;letter-spacing:.09em}
+.cta:hover,.files a:hover,#copy:hover{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+small,.status{font-size:.875rem;color:var(--soft)}
+.switch{gap:1.35rem;white-space:nowrap}
+.switch button{padding:.5rem 0;color:var(--soft);border-bottom:2px solid transparent}
+.switch [aria-pressed=true]{border-color:var(--red);font-weight:700;color:var(--ink)}
+.switch button:hover{color:var(--red)}
+@media(max-width:980px){
+.wrap{width:90%}
+.hero{min-height:510px}
+h1{font-size:6.4vw}
+.lead{font-size:1.25rem}
+.action{gap:.8rem}
+}
+@media(max-width:760px){
+header{min-height:68px}
+nav{gap:.3rem 1.15rem;font-size:.9rem}
+nav a:nth-child(n+3){display:none}
+.brand{font-size:1.05rem;gap:.45rem}
+#mark{width:34px;height:34px}
+.hero{min-height:0;padding-bottom:62vw}
+#scape{inset:auto 0 0 auto;width:166%;height:63vw}
+#sun{top:auto;bottom:45vw;left:37%;width:25.6vw;transform:translate(-50%,50%)}
+.intro{padding:2.8rem 0 0}
+h1{font-size:min(12.6vw,4.4rem)}
+.lead{font-size:1.1rem}
+.action{margin-top:1.55rem;flex-wrap:wrap}
+.cta{padding:.8rem 1.15rem;font-size:.95rem}
+.status{font-size:.8rem}
+}
+section{display:grid;grid-template-columns:30% minmax(0,1fr);gap:5%;padding:clamp(3rem,6vw,6rem) 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+section>div:first-child p{margin:.7rem 0;color:var(--soft)}
+h2{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.3;letter-spacing:.04em}
+h3{font-size:1.1rem;margin:1.6rem 0 .5rem}
+p+p{margin-top:1rem}
+section p,li{line-height:1.95}
+#platform{border-bottom:1px solid var(--line);gap:clamp(1.1rem,3vw,3rem);font:1.2rem/1.6 var(--mono)}
+#platform button{margin-bottom:-1px}
+.files,.cmd,.links{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.2rem 0}
+.files a:not([href]),[data-file]:not([href]){cursor:not-allowed;background:none;border-color:var(--line);color:var(--soft);opacity:.6}
+#unicode a,.links a,#download>div:first-child a[href]{color:var(--blue);text-decoration:underline;text-underline-offset:.3em}
+.links{gap:2rem}
+#fonts{scroll-margin-top:1.5rem}
+#font-guide>p:first-child{margin-top:1.6rem}
+#unicode a:hover{color:var(--red)}
+.cmd{align-items:center;justify-content:space-between;padding:1rem;background:var(--sky)}
+.cmd code{-webkit-user-select:all;user-select:all;font-size:.94rem;flex:1 1 15rem;min-width:0}
+#copy{padding:.45rem .9rem;font-size:.875rem}
+kbd{background:var(--sky);border:1px solid var(--line);border-radius:4px;padding:.15rem .4rem}
+details{margin-top:1.6rem;border-top:1px solid var(--line)}
+details+details{margin:0}
+details[open]{padding-bottom:1.4rem}
+summary{display:flex;align-items:center;justify-content:space-between;font-weight:600;list-style:none;padding:1rem 0}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"＋";font:1.3rem var(--mono);color:var(--red)}
+[open]>summary:after{content:"−"}
+ol{padding-left:1.5rem;margin:0 0 1rem}
+.total strong{font:clamp(3rem,6vw,5rem)/1 var(--serif);letter-spacing:-.04em;color:var(--blue)}
+#query{display:block;padding:.7rem 1rem;margin:.6rem 0;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:4px}
+#count{margin-top:.8rem;color:var(--red)}
+#ranges{max-height:55vh;overflow:auto;scrollbar-gutter:stable}
+#ranges h3{margin:0;background:var(--sky);position:sticky;top:0;padding:.4rem .6rem;font-size:1rem}
+#ranges p,.dict div{display:flex;align-items:center;gap:1rem;margin:0;padding:.8rem 0;border-bottom:1px solid var(--line)}
+#ranges span,.dict dt{flex:1}
+#ranges small{display:block}
+#ranges b{min-width:4em;text-align:right;font-variant-numeric:tabular-nums}
+.symbols{display:flex;justify-content:space-between;text-align:center;max-width:35rem;color:var(--soft)}
+.symbols b{display:block;color:var(--blue);font:2.3rem/1.8 var(--serif)}
+.dict{margin-bottom:1.4rem;font-variant-numeric:tabular-nums}
+.dict div:first-child{padding-top:0}
+.dict dt{font-weight:600}
+em{color:var(--red);font:normal .875rem sans-serif}
+footer{padding:2rem 0}
+@media(max-width:760px){
+section{display:block;padding:2.5rem 0}
+section>div:first-child{margin-bottom:1.5rem}
+#platform{font-size:1rem;justify-content:space-between;gap:.4rem}
+#ranges p{display:grid;grid-template-columns:1fr auto;gap:.25rem}
+#ranges span{grid-column:1/3}
+.symbols{font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
-<body data-v="86">
-<div class="wrap">
-  <header class="top">
-    <img src="assets/haifengwubi.svg" alt="">
-    <span class="name">海峰五笔</span>
-    <a href="#coverage">收字</a>
-    <a href="#download">下载</a>
-    <a href="#install">安装</a>
-    <a href="https://github.com/haifengwubi/haifengwubi">GitHub</a>
-  </header>
-
-  <main>
-    <div class="hero">
-      <div class="glyphs" id="glyphs" aria-label="海峰五笔四个字的五笔编码">
-        <div class="glyph"><span class="zi">海</span><span class="keys" data-zi="海"></span></div>
-        <div class="glyph"><span class="zi">峰</span><span class="keys" data-zi="峰"></span></div>
-        <div class="glyph"><span class="zi">五</span><span class="keys" data-zi="五"></span></div>
-        <div class="glyph"><span class="zi">笔</span><span class="keys" data-zi="笔"></span></div>
-      </div>
-      <p class="lead">收录十万多个 Unicode 汉字的五笔输入法。<br>分 86、98 两版，装好后和系统自带的输入法一样使用。</p>
-      <div class="row">
-        <div class="switch" role="group" aria-label="选择版本">
-          <button type="button" data-v="86" aria-pressed="true">86 版</button>
-          <button type="button" data-v="98" aria-pressed="false">98 版</button>
-        </div>
-        <a class="btn" id="primary" href="#download">查看下载</a>
-        <span class="meta" id="release"></span>
-      </div>
-      <p class="words" id="words"></p>
-    </div>
-
-    <section id="coverage">
-      <h2>收字范围</h2>
-      <div class="facts">
-        <div><b>102,381</b>汉字、部首和笔画</div>
-        <div><b>3,607</b>符号</div>
-        <div><b>54</b>个 Unicode 区段</div>
-      </div>
-      <p>以下按 Unicode 18.0 统计。86 与 98 两版收字完全相同。</p>
-      <h3 class="sub">汉字、部首和笔画：16 个区段</h3>
-      <table class="blocks">
-        <thead><tr><th>区段</th><th>码位（U+）</th><th class="num">收录</th></tr></thead>
-        <tbody>
-          <tr><td>CJK 统一汉字基本区<span class="en">CJK Unified Ideographs</span></td><td class="cp">4E00–9FFF</td><td class="num">20,992</td></tr>
-          <tr><td>CJK 统一汉字扩展 A 区<span class="en">CJK Unified Ideographs Extension A</span></td><td class="cp">3400–4DBF</td><td class="num">6,592</td></tr>
-          <tr><td>CJK 统一汉字扩展 B 区<span class="en">CJK Unified Ideographs Extension B</span></td><td class="cp">20000–2A6DF</td><td class="num">42,720</td></tr>
-          <tr><td>CJK 统一汉字扩展 C 区<span class="en">CJK Unified Ideographs Extension C</span></td><td class="cp">2A700–2B73F</td><td class="num">4,160</td></tr>
-          <tr><td>CJK 统一汉字扩展 D 区<span class="en">CJK Unified Ideographs Extension D</span></td><td class="cp">2B740–2B81F</td><td class="num">223</td></tr>
-          <tr><td>CJK 统一汉字扩展 E 区<span class="en">CJK Unified Ideographs Extension E</span></td><td class="cp">2B820–2CEAF</td><td class="num">5,774</td></tr>
-          <tr><td>CJK 统一汉字扩展 F 区<span class="en">CJK Unified Ideographs Extension F</span></td><td class="cp">2CEB0–2EBEF</td><td class="num">7,473</td></tr>
-          <tr><td>CJK 统一汉字扩展 G 区<span class="en">CJK Unified Ideographs Extension G</span></td><td class="cp">30000–3134F</td><td class="num">4,939</td></tr>
-          <tr><td>CJK 统一汉字扩展 H 区<span class="en">CJK Unified Ideographs Extension H</span></td><td class="cp">31350–323AF</td><td class="num">4,192</td></tr>
-          <tr><td>CJK 统一汉字扩展 I 区<span class="en">CJK Unified Ideographs Extension I</span></td><td class="cp">2EBF0–2EE5F</td><td class="num">622</td></tr>
-          <tr><td>CJK 统一汉字扩展 J 区<span class="en">CJK Unified Ideographs Extension J</span></td><td class="cp">323B0–3347F</td><td class="num">4,298</td></tr>
-          <tr><td>CJK 兼容汉字<span class="en">CJK Compatibility Ideographs</span></td><td class="cp">F900–FAFF</td><td class="num">12</td></tr>
-          <tr><td>康熙部首<span class="en">Kangxi Radicals</span></td><td class="cp">2F00–2FDF</td><td class="num">214</td></tr>
-          <tr><td>CJK 部首补充<span class="en">CJK Radicals Supplement</span></td><td class="cp">2E80–2EFF</td><td class="num">115</td></tr>
-          <tr><td>CJK 笔画<span class="en">CJK Strokes</span></td><td class="cp">31C0–31EF</td><td class="num">39</td></tr>
-          <tr><td>表意文字描述字符<span class="en">Ideographic Description Characters</span></td><td class="cp">2FF0–2FFF</td><td class="num">16</td></tr>
-        </tbody>
-        <tfoot><tr><td>合计</td><td></td><td class="num">102,381</td></tr></tfoot>
-      </table>
-      <p class="meta">“CJK 兼容汉字”区只收 U+FA0E 等 12 个本身就是统一汉字的字（如“﨑”）。其余 1,002 个兼容汉字都与某个统一汉字规范等价，一经 Unicode 规范化就被换成那个字，录入时用不着，所以不收；对应的统一汉字都已收录。</p>
-      <h3 class="sub">符号：38 个区段</h3>
-      <ul class="symblocks">
-        <li><span>拉丁文补充-1<span class="en">Latin-1 Supplement</span></span><span class="n">93</span></li>
-        <li><span>拉丁文扩展-A<span class="en">Latin Extended-A</span></span><span class="n">128</span></li>
-        <li><span>拉丁文扩展-B<span class="en">Latin Extended-B</span></span><span class="n">125</span></li>
-        <li><span>国际音标扩展<span class="en">IPA Extensions</span></span><span class="n">42</span></li>
-        <li><span>占位修饰符号<span class="en">Spacing Modifier Letters</span></span><span class="n">14</span></li>
-        <li><span>希腊字母及科普特字母<span class="en">Greek and Coptic</span></span><span class="n">49</span></li>
-        <li><span>西里尔字母<span class="en">Cyrillic</span></span><span class="n">66</span></li>
-        <li><span>常用标点<span class="en">General Punctuation</span></span><span class="n">35</span></li>
-        <li><span>上标及下标<span class="en">Superscripts and Subscripts</span></span><span class="n">30</span></li>
-        <li><span>货币符号<span class="en">Currency Symbols</span></span><span class="n">22</span></li>
-        <li><span>类字母符号<span class="en">Letterlike Symbols</span></span><span class="n">7</span></li>
-        <li><span>数字形式<span class="en">Number Forms</span></span><span class="n">39</span></li>
-        <li><span>箭头<span class="en">Arrows</span></span><span class="n">112</span></li>
-        <li><span>数学运算符<span class="en">Mathematical Operators</span></span><span class="n">256</span></li>
-        <li><span>杂项工业符号<span class="en">Miscellaneous Technical</span></span><span class="n">207</span></li>
-        <li><span>带圈或括号的字母数字<span class="en">Enclosed Alphanumerics</span></span><span class="n">160</span></li>
-        <li><span>制表符<span class="en">Box Drawing</span></span><span class="n">128</span></li>
-        <li><span>方块元素<span class="en">Block Elements</span></span><span class="n">32</span></li>
-        <li><span>几何图形<span class="en">Geometric Shapes</span></span><span class="n">96</span></li>
-        <li><span>杂项符号<span class="en">Miscellaneous Symbols</span></span><span class="n">146</span></li>
-        <li><span>装饰符号<span class="en">Dingbats</span></span><span class="n">174</span></li>
-        <li><span>杂项数学符号-A<span class="en">Miscellaneous Mathematical Symbols-A</span></span><span class="n">28</span></li>
-        <li><span>盲文点字模型<span class="en">Braille Patterns</span></span><span class="n">256</span></li>
-        <li><span>补充箭头-B<span class="en">Supplemental Arrows-B</span></span><span class="n">128</span></li>
-        <li><span>杂项数学符号-B<span class="en">Miscellaneous Mathematical Symbols-B</span></span><span class="n">128</span></li>
-        <li><span>补充数学运算符<span class="en">Supplemental Mathematical Operators</span></span><span class="n">253</span></li>
-        <li><span>CJK 符号和标点<span class="en">CJK Symbols and Punctuation</span></span><span class="n">37</span></li>
-        <li><span>平假名<span class="en">Hiragana</span></span><span class="n">87</span></li>
-        <li><span>片假名<span class="en">Katakana</span></span><span class="n">89</span></li>
-        <li><span>注音符号<span class="en">Bopomofo</span></span><span class="n">40</span></li>
-        <li><span>带圈 CJK 字母和月份<span class="en">Enclosed CJK Letters and Months</span></span><span class="n">127</span></li>
-        <li><span>CJK 兼容字符<span class="en">CJK Compatibility</span></span><span class="n">161</span></li>
-        <li><span>易经六十四卦符号<span class="en">Yijing Hexagram Symbols</span></span><span class="n">64</span></li>
-        <li><span>字母表达形式<span class="en">Alphabetic Presentation Forms</span></span><span class="n">2</span></li>
-        <li><span>CJK 兼容形式<span class="en">CJK Compatibility Forms</span></span><span class="n">27</span></li>
-        <li><span>小写变体形式<span class="en">Small Form Variants</span></span><span class="n">25</span></li>
-        <li><span>半角及全角形式<span class="en">Halfwidth and Fullwidth Forms</span></span><span class="n">107</span></li>
-        <li><span>太玄经符号<span class="en">Tai Xuan Jing Symbols</span></span><span class="n">87</span></li>
-      </ul>
-      <p>符号除按类别取的编码（如“数学符号”“箭头”）外，都能按中文名称打出，如“左箭头”←、“小于等于”≤、“不属于”∉、“晴”☀；盲文另有按点位取的编码。每个符号都排在某个编码的前 100 个候选里，Linux 的 IBus 下也都选得到。</p>
-    </section>
-
-    <section id="download">
-      <h2>下载</h2>
-      <table class="dl">
-        <tr data-os="linux">
-          <th>Linux（IBus）<span class="note">GNOME 等桌面常用</span></th>
-          <td><a data-asset="ibus-table-wubi-haifeng.deb">deb 安装包</a><a data-asset="ibus-table-wubi-haifeng.rpm">rpm 安装包</a><span class="note">一个包里同时有 86、98 两版。</span></td>
-        </tr>
-        <tr data-os="linux">
-          <th>Linux（Fcitx5）<span class="note">KDE 等桌面常用</span></th>
-          <td><a data-asset="fcitx5-table-wubi-haifeng.deb">deb 安装包</a><a data-asset="fcitx5-table-wubi-haifeng.rpm">rpm 安装包</a><span class="note">一个包里同时有 86、98 两版。</span></td>
-        </tr>
-        <tr data-os="mac">
-          <th>macOS<span class="note">macOS 11 及以上，Apple 芯片与 Intel 通用</span></th>
-          <td>
-            <div class="cmd"><code id="mac-cmd">curl -fsSL https://haifengwubi.github.io/mac.sh | bash</code><button type="button" class="copy" data-copy="mac-cmd">复制</button></div>
-            <span class="note">在“终端”里运行这一行即可装好；也可以下载<a data-asset="HaifengWubi-macOS.zip">安装包</a>，解压后双击“海峰五笔”安装。86、98 两版合为一个输入法，方案和词库在设置里选。另有<a data-asset="haifengwubi86.inputplugin">86 版</a>、<a data-asset="haifengwubi98.inputplugin">98 版</a>轻量版（系统码表引擎，无图标、无设置）。</span>
-          </td>
-        </tr>
-        <tr data-os="win">
-          <th>Windows<span class="note">Windows 10、11，x64 与 Arm 版</span></th>
-          <td><a data-asset="HaifengWubi-Setup.exe">安装程序</a><span class="note">86、98 两版合为一个输入法，方案和词库在设置里选；32 位、64 位程序里都能用，Arm 版 Windows（如 Apple 芯片 Mac 上的 Windows 虚拟机）也能用。代码签名正在申请，安装时如出现“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”。</span></td>
-        </tr>
-        <tr>
-          <th>码表文本<span class="note">各平台通用</span></th>
-          <td><a data-asset="haifengwubi-tables.zip">zip 压缩包</a><span class="note">86、98 两版的主码表，各分无词库、小词库、中词库、大词库四档，共八个，另附造词用的正码表；UTF-8 纯文本，可以导入其他输入法引擎。</span></td>
-        </tr>
-      </table>
-      <p class="meta">每个版本的各文件校验值见发布页里的 SHA256SUMS.txt。历史版本在 <a href="https://github.com/haifengwubi/haifengwubi/releases">GitHub 发布页</a>。Windows 版的<a href="https://github.com/haifengwubi/haifengwubi/blob/main/CODE_SIGNING_POLICY.md">代码签名政策</a>。</p>
-    </section>
-
-    <section id="install">
-      <h2>安装</h2>
-      <div class="cols">
-        <div>
-          <h3>Linux（IBus）</h3>
-          <p>安装 deb 或 rpm 包后注销并重新登录，在“设置”的“键盘”里添加输入源：先选“汉语”，再选“海峰五笔86”或“海峰五笔98”。</p>
-          <p class="meta">发行版自带的“海峰五笔86”是 9.x 旧版，与本安装包是同一个输入法：装上即换成 v10，已经添加的输入源、自造词和设置照用，输入法列表里不会多出一个；卸载后自动恢复旧版，极点五笔等其他码表不受影响。</p>
-        </div>
-        <div>
-          <h3>Linux（Fcitx5）</h3>
-          <p>安装后重启 Fcitx5，在 Fcitx5 配置的输入法列表里添加“海峰五笔86”或“海峰五笔98”。</p>
-        </div>
-        <div>
-          <h3>macOS</h3>
-          <p>打开“终端”，运行上面那一行命令；或者下载安装包，解压后双击“海峰五笔”，按提示安装。两种都只装在你自己的账户下，不需要管理员密码。装好后在菜单栏的输入法菜单里选“海峰五笔”（图标是黑底上一个方折的“S”，中间一条斜竖，像个“五”字）；如果没有出现，注销后重新登录一次。</p>
-          <p class="meta">双击安装包第一次会被系统拦下（没有苹果开发者签名）：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”，再打开一次即可。用终端那一行命令安装不会被拦。</p>
-          <p class="meta">设置在菜单栏输入法菜单的“海峰五笔设置…”里，分外观、输入、五笔、词库四页：五笔方案（86、98，默认 86），词库（无词库、小词库、中词库、大词库，默认中词库），候选窗方向、字体、字号、深浅色，中英切换键，字符集，逐码提示，Z 键万能查询，调整词频，联想词语，自定义短语等。</p>
-        </div>
-        <div>
-          <h3>Windows</h3>
-          <p>运行安装程序。装好后按 Win+空格 切换，选“海峰五笔”。86、98 方案和词库在设置里选。</p>
-          <p class="meta">如果切换列表里没有，到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”里添加。</p>
-          <p class="meta">右键单击任务栏上的“中/英”图标，或在开始菜单里打开“海峰五笔设置”，选项与 macOS 版相同。</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="tables">
-      <h2>词库与上屏顺序</h2>
-      <p>词库分四档，依次完全包含：较小一档的全部条目按原先后出现在较大一档里，同码候选的先后各档一致。小词库收词组 18,234 条，以 9.5.1 小词库为底，补进常用的两字、三字词。中词库（原中档词库）收词组 72,034 条：保留 9.5.1 中档词库原有的 65,494 条，再按现实词频增补通用词、文史哲和计算机写作中的高频词，以及古今政区、世界地名、人名等专名。大词库在中词库的基础上再加 100,614 条，共 172,648 条，含全国乡镇级地名。macOS、Windows 版可在设置里选用无词库（只出单字）、小词库、中词库、大词库；Linux 版用中词库。</p>
-      <p>同一个编码下的候选按下面的顺序排列。默认开启调整词频：常改选的候选会自动往前排，从不改选的编码词序不变；一码、二码简码不调序。</p>
-      <ol class="tiers">
-        <li>一至三级简码</li>
-        <li>常用字与词组，同码时按现实使用频度排</li>
-        <li>其他 GB2312 字</li>
-        <li>其他 GBK 字</li>
-        <li>扩展区汉字、部首和兼容字</li>
-        <li>符号</li>
-        <li>容错码</li>
-      </ol>
-    </section>
-
-    <section id="versions">
-      <h2>版本与反馈</h2>
-      <p>版本号为 10.x.y：最后一位表示纠错，中间一位表示增字增词或增加功能，编码体系大改时才升第一位。每次发布时，各系统、两个版本的安装包同号同发，改动记在<a href="https://github.com/haifengwubi/haifengwubi/blob/main/CHANGELOG.md">更新日志</a>里。</p>
-      <p>发现错码、漏字或词序不妥，请到 <a href="https://github.com/haifengwubi/haifengwubi/issues">GitHub Issues</a> 提出。</p>
-    </section>
-  </main>
-
-  <footer>
-    <p>海峰五笔由孙海峰编制。码表与程序以 0BSD 许可发布，可自由使用、修改和再发布。</p>
-  </footer>
+<body>
+<div class="cover" id="top">
+<header class="wrap">
+<a href="#top" class="brand"><svg id="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><g id="seal"><path fill="#222" d="M38 0 10 0 9.35 0.02 8.69 0.09 8.05 0.19 7.41 0.34 6.79 0.53 6.17 0.76 5.58 1.03 5 1.34 4.44 1.69 3.91 2.07 3.41 2.48 2.93 2.93 2.48 3.41 2.07 3.91 1.69 4.44 1.34 5 1.03 5.58 0.76 6.17 0.53 6.79 0.34 7.41 0.19 8.05 0.09 8.69 0.02 9.35 0 10 0 38 0.02 38.65 0.09 39.31 0.19 39.95 0.34 40.59 0.53 41.21 0.76 41.83 1.03 42.42 1.34 43 1.69 43.56 2.07 44.09 2.48 44.59 2.93 45.07 3.41 45.52 3.91 45.93 4.44 46.31 5 46.66 5.58 46.97 6.17 47.24 6.79 47.47 7.41 47.66 8.05 47.81 8.69 47.91 9.35 47.98 10 48 38 48 38.65 47.98 39.31 47.91 39.95 47.81 40.59 47.66 41.21 47.47 41.83 47.24 42.42 46.97 43 46.66 43.56 46.31 44.09 45.93 44.59 45.52 45.07 45.07 45.52 44.59 45.93 44.09 46.31 43.56 46.66 43 46.97 42.42 47.24 41.83 47.47 41.21 47.66 40.59 47.81 39.95 47.91 39.31 47.98 38.65 48 38 48 10 47.98 9.35 47.91 8.69 47.81 8.05 47.66 7.41 47.47 6.79 47.24 6.17 46.97 5.58 46.66 5 46.31 4.44 45.93 3.91 45.52 3.41 45.07 2.93 44.59 2.48 44.09 2.07 43.56 1.69 43 1.34 42.42 1.03 41.83 0.76 41.21 0.53 40.59 0.34 39.95 0.19 39.31 0.09 38.65 0.02 Z"/> <path fill="#fff" d="M35 13 28.21 13 24.47 13 16.74 13 13 13 13 16.74 13 22.13 13 25.87 16.74 25.87 21.73 25.87 20.59 31.26 13 31.26 13 35 19.79 35 23.53 35 31.26 35 35 35 35 31.26 35 25.87 35 22.13 31.26 22.13 26.27 22.13 27.41 16.74 35 16.74 Z M31.26 25.87 31.26 31.26 24.33 31.26 25.47 25.87 Z M16.74 22.13 16.74 16.74 23.67 16.74 22.53 22.13 Z"/></g></svg>海峰五笔</a>
+<nav aria-label="主导航"><a href="#download">下载安装</a><a href="#unicode">收字范围</a><a href="#input">词库与设置</a><a href="#about">关于</a><a href="https://github.com/haifengwubi/haifengwubi">GitHub</a></nav>
+</header>
+<div class="hero">
+<svg id="sun" aria-hidden="true" viewBox="-64 -64 128 128"><defs><radialGradient id="glow"><stop offset=".44" style="stop-color:var(--day);stop-opacity:1"/><stop offset=".6" style="stop-color:var(--haze);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--haze);stop-opacity:0"/></radialGradient></defs><circle r="64" fill="url(#glow)"/><circle class="disc" r="30"/></svg>
+<svg id="scape" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"></svg>
+<div class="wrap intro">
+<h1>数码时代<br>延续华夏文脉</h1>
+<p class="lead">86 版与 98 版，<span>均可输入十万余个汉字。</span></p>
+<div class="action"><a class="cta" href="#download">下载与安装</a><span class="status" role="status">10.0.0 即将发布</span></div>
 </div>
-
+</div>
+</div>
+<main class="wrap">
+<section id="download">
+<div><h2>下载与安装</h2><p>装好后与系统自带输入法一样使用。</p><p class="status">10.0.0 即将发布</p>
+<a data-file="SHA256SUMS.txt" aria-disabled="true">SHA256SUMS.txt 校验值</a></div>
+<div>
+<div id="platform" class="switch" role="group" aria-label="选择平台、码表或字体">
+<button>Windows</button><button>macOS</button><button>Linux</button><button>码表</button><button id="fonts" aria-controls="font-guide">字体</button>
+</div>
+<article>
+<h3>Windows 10、11 · x64 与 Arm64</h3>
+<p>系统原生 TSF 输入法，支持 32 位和 64 位程序。在 Arm 版 Windows 上，Arm64 和 x64 程序都能用。</p>
+<div class="files"><a data-file="HaifengWubi-Setup.exe" aria-disabled="true">下载 Windows 安装程序</a></div>
+<p>运行安装程序，按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换到“海峰五笔”。安装程序没有代码签名。若出现“Windows 已保护你的电脑”，确认文件来源后，点“更多信息 → 仍要运行”。</p>
+<details><summary>添加键盘与选择方案</summary>
+<p>切换列表中没有“海峰五笔”时，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”添加。</p>
+<p>键盘列表里只有一个“海峰五笔”。右键单击任务栏“中/英”图标，或从开始菜单打开“海峰五笔设置”，选择 86 版或 98 版及词库。</p></details>
+</article>
+<article hidden>
+<h3>macOS 11 及以后 · Apple 芯片与 Intel 通用</h3>
+<p>系统原生 InputMethodKit 输入法。两种安装方式都只装在当前账户下，无需管理员密码。</p>
+<h3>终端安装</h3>
+<p>在终端中运行以下命令，可免去双击安装时的系统拦截。</p>
+<div class="cmd"><code id="command">curl -fsSL https://haifengwubi.github.io/mac.sh | bash</code><button id="copy" aria-live="polite">复制</button></div>
+<h3>使用安装包</h3>
+<div class="files"><a data-file="HaifengWubi-macOS.zip" aria-disabled="true">下载 macOS 安装包</a></div>
+<p>解压后双击“海峰五笔”。安装包没有苹果开发者签名，首次双击会被拦下。确认文件来源后，到“系统设置 → 隐私与安全性”点“仍要打开”。</p>
+<p>装好后，在菜单栏输入法菜单中选择简体中文下的“海峰五笔”。若未出现，请注销后重新登录。</p>
+<details><summary>选择方案与词库</summary><p>两版共用一个输入法。菜单栏输入法菜单中的“海峰五笔设置…”分外观、输入、五笔、词库四页，可选择 86 版或 98 版及词库。</p></details>
+<details><summary>macOS 轻量版</summary>
+<p>使用系统码表引擎，无图标、无设置。</p>
+<div class="files"><a data-file="haifengwubi86.inputplugin" aria-disabled="true">86 版码表</a><a data-file="haifengwubi98.inputplugin" aria-disabled="true">98 版码表</a></div></details>
+</article>
+<article hidden>
+<h3>IBus · GNOME 等</h3>
+<div class="files"><a data-file="ibus-table-wubi-haifeng.deb" aria-disabled="true">IBus .deb</a><a data-file="ibus-table-wubi-haifeng.rpm" aria-disabled="true">IBus .rpm</a></div>
+<p>安装后注销并重新登录，在“设置 → 键盘 → 输入源”中添加“汉语（海峰五笔86）”或“汉语（海峰五笔98）”。</p>
+<h3>Fcitx5 · KDE 等</h3>
+<div class="files"><a data-file="fcitx5-table-wubi-haifeng.deb" aria-disabled="true">Fcitx5 .deb</a><a data-file="fcitx5-table-wubi-haifeng.rpm" aria-disabled="true">Fcitx5 .rpm</a></div>
+<p>安装后重启 Fcitx5，在输入法列表里添加“海峰五笔86”或“海峰五笔98”。</p>
+<details><summary>词库与发行版兼容性</summary><p>Linux 使用中词库。86 版沿用发行版自带的标识 <code>wubi-haifeng86</code>，装上即换成 v10，已有输入源、自造词和设置照用，卸载后恢复发行版自带版本。98 版的标识为 <code>wubi-haifeng98</code>。</p></details>
+</article>
+<article hidden>
+<h3>八个主码表 · UTF-8 纯文本</h3>
+<p>86 版和 98 版各有无词库、小词库、中词库、大词库四档，另附造词正码表。可导入其他输入法引擎。</p>
+<div class="files"><a data-file="haifengwubi-tables.zip" aria-disabled="true">下载全部码表</a></div>
+<h3>全汉字笔画码表</h3>
+<p>Unicode 18.0 全部汉字、部首和笔画 102,364 个的笔顺编码，按横竖撇点折记 1 至 5。</p>
+<div class="files"><a data-file="quanhanzi-bihua.zip" aria-disabled="true">下载笔画码表</a></div>
+</article>
+<article id="font-guide" hidden>
+<p>系统自带字体往往不能完整显示扩展区汉字。正文用宋体时，建议搭配文津宋体，使生僻字与常用字的风格自然衔接。</p>
+<h3>文津宋体（WenJin Mincho） <em>推荐</em></h3>
+<p>大字符集宋体，以中国大陆规范字形为主，覆盖 Unicode 全部汉字，最新版已适配 Unicode 18.0。采用 SIL Open Font License 1.1，可免费商用。</p>
+<p>Windows 下载 WenJinMincho-TTF.7z，macOS、Linux 下载 WenJinMincho-OTF.7z。解压后安装其中全部三个字体文件。</p>
+<div class="files"><a href="https://github.com/takushun-wu/WenJinMincho/releases/latest">下载文津宋体</a></div>
+<h3>字雲（Jigmo）</h3>
+<p>明体风格，覆盖 Unicode 17.0 扩展 A 至 J 区的全部汉字，以 CC0 释入公有领域。</p>
+<p>解压后安装 Jigmo、Jigmo2、Jigmo3 三个字体文件。</p>
+<div class="files alt"><a href="https://kamichikoichi.github.io/jigmo/">下载字雲</a></div>
+<h3>遍黑体（Plangothic）</h3>
+<p>黑体风格，以思源黑体为基础，按中国大陆字形补齐扩展 B 至 J 区的全部汉字，最新版对标 Unicode 18.0。采用 SIL Open Font License 1.1，可免费商用。</p>
+<p>下载 Static 版，解压后安装 P1、P2 两个独立的 TTF 文件。Windows 还可按项目说明把遍黑体设为全局后备字体。</p>
+<div class="files alt"><a href="https://github.com/Fitzgerald-Porthmouth-Koenigsegg/Plangothic_Project/releases/latest">下载遍黑体</a></div>
+<h3>安装字体</h3>
+<p>macOS 用“字体册”安装。Windows 选中字体文件，右键选择“为所有用户安装”。Linux 将字体文件放入 <code>~/.local/share/fonts</code>。</p>
+</article>
+</div>
+</section>
+<section id="unicode">
+<div><h2>收字范围</h2><p>Unicode 18.0</p></div>
+<div>
+<p class="total"><strong>105,988</strong> 个字符</p>
+<p>86 版与 98 版的单字字集完全相同。汉字、部首和笔画 102,381 个，分属 16 个区段。符号 3,607 个，分属 38 个区段。</p>
+<p>汉字包括统一汉字基本区、扩展 A 至 J 区，以及兼容汉字区中本身就是统一汉字的 12 个字。每个字符都在某个编码的前 100 个候选里。</p>
+<p>系统自带字体大多无法完整显示扩展 B 至 J 区的汉字，请<a href="#fonts">下载并安装配套字体</a>。</p>
+<details><summary>查看 54 个收字区段</summary>
+<label for="query">按区段名称、字符或码位查找</label>
+<input id="query" type="search" placeholder="例如 康熙部首、海、U+4E00">
+<small>按码位范围定位区段，不能据此判断单个字符是否收录。</small>
+<p id="count" role="status"></p>
+<div id="ranges" tabindex="0" role="region" aria-label="收字区段明细"></div>
+</details>
+<h3>符号输入</h3>
+<p>符号可按类别输入，也可按中文名称依五笔词组规则取码。盲文按点位取码，平假名、片假名按罗马字取码。</p>
+<div class="symbols"><span><b>←</b>左箭头</span><span><b>≤</b>小于等于</span><span><b>∉</b>不属于</span><span><b>☀︎</b>晴</span></div>
+</div>
+</section>
+<section id="input">
+<div><h2>词库与设置</h2><p>86 版与 98 版</p></div>
+<div>
+<dl class="dict">
+<div><dt>无词库</dt><dd>只出单字</dd></div>
+<div><dt>小词库</dt><dd>18,234 条词组</dd></div>
+<div><dt>中词库 <em>默认</em></dt><dd>72,034 条词组</dd></div>
+<div><dt>大词库</dt><dd>172,648 条词组</dd></div>
+</dl>
+<p>每档都按原顺序包含较小一档的全部条目。词序依据现实词频。收词偏重文史哲和计算机写作，兼收古今政区、世界地名、人名等专名。大词库含全国乡镇级地名。</p>
+<details><summary>候选上屏顺序</summary>
+<ol><li>一至三级简码</li><li>常用字与词组，同码时按现实使用频度排列</li><li>其他 GB2312 字</li><li>其他 GBK 字</li><li>扩展区汉字、部首和兼容字</li><li>符号</li><li>容错码</li></ol>
+<p>默认按使用频度调整词序。从不改选的词序不变，一码、二码简码不调序。</p></details>
+<details><summary>Windows 与 macOS 共有设置</summary>
+<h3>方案与词库</h3><p>五笔方案默认 86 版，可选 98 版。词库四档，默认中词库。可调整词频、联想词语、自定义短语。联想词语按实测词频排列。</p>
+<h3>外观与按键</h3><p>候选窗可设方向、字体、字号、每页个数和深浅色。中英切换键可选 Shift、Ctrl/Control 或不用。可设回车键作用、半角标点，用分号和引号分别选第二、第三个候选。</p>
+<h3>输入与查询</h3><p>四码唯一自动上屏、第五码顶字、四码空码自动清除、提示音、逐码提示、Z 键万能查询。字符集可选全部汉字、GBK 汉字或通用规范汉字 8105 字。</p></details>
+</div>
+</section>
+<section id="about">
+<div><h2>关于</h2><p>孙海峰 编制</p></div>
+<div>
+<p>早年，孙海峰组织五笔爱好者论坛网友和深圳大学中文系学生协作编校码表。2005 年的码表已涵盖当时 Unicode 规定的全部汉字，海峰五笔是第一个能打出全部 Unicode 汉字的免费输入法。</p>
+<p>9.x 版以 <code>wubi-haifeng86</code> 为标识，收入各 Linux 发行版共用的 <code>ibus-table-chinese</code>，成为 Ubuntu 等发行版自带的输入法。</p>
+<p>2009 年，9.5.1 版发布。十七年后，10.0.0 版重新启程。</p>
+<details><summary>版本号与发布规则</summary><p>各系统、两个版本的安装包同号同发。版本号 10.x.y 的末位表示纠错，中间一位表示增字、增词或增加功能。只有编码体系大改才升第一位。</p></details>
+<h3>开源许可 · 0BSD</h3>
+<p>码表和程序均可自由使用、修改和再发布。</p>
+<p class="links"><a href="https://github.com/haifengwubi/haifengwubi">源码与码表</a><a href="https://github.com/haifengwubi/haifengwubi/issues">问题反馈</a></p>
+</div>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#top" aria-label="海峰五笔"><svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><use href="#seal"/></svg></a><a href="#top">回到页首</a></footer>
 <script>
-(function () {
-  var REPO = 'haifengwubi/haifengwubi';
-  var CODES = {
-    '86': { '海': 'itxu', '峰': 'mtdh', '五': 'gghg', '笔': 'ttfn', words: [['海峰', 'itmt'], ['五笔', 'ggtt']] },
-    '98': { '海': 'itxy', '峰': 'mtdh', '五': 'gghg', '笔': 'teb', words: [['海峰', 'itmt'], ['五笔', 'ggte']] }
-  };
-  var body = document.body;
-  var state = { v: '86', released: false, os: detectOS() };
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s)
+function platform(i){
+ all('#platform button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ all('article').forEach((a,j)=>a.hidden=i!==j)
+}
+all('#platform button').forEach((b,i)=>b.onclick=()=>{
+ platform(i)
+ if(i===4)history.replaceState(null,'','#fonts')
+ else if(location.hash==='#fonts')history.replaceState(null,'',location.pathname+location.search)
+})
+const os=navigator.userAgentData?.platform||navigator.platform||''
+platform(location.hash==='#fonts'?4:/Mac/i.test(os)?1:/Linux/i.test(os)&&!/Android/i.test(navigator.userAgent)?2:0)
+$('#unicode a').onclick=()=>platform(4)
+addEventListener('hashchange',()=>{if(location.hash==='#fonts')platform(4)})
 
-  function detectOS() {
-    var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '').toLowerCase();
-    if (p.indexOf('mac') >= 0) return 'mac';
-    if (p.indexOf('win') >= 0) return 'win';
-    if (p.indexOf('linux') >= 0 || p.indexOf('x11') >= 0) return 'linux';
-    return '';
+async function release(){
+ try{
+  const r=await fetch('https://api.github.com/repos/haifengwubi/haifengwubi/releases/latest')
+  if(!r.ok)return
+  const v=await r.json()
+  if(!v.tag_name||!v.published_at||v.draft||v.prerelease)return
+  const version=v.tag_name.replace(/^v/i,'')
+  all('.status').forEach(e=>e.textContent=version+' · '+v.published_at.slice(0,10))
+  all('[data-file]').forEach(a=>{
+   a.href='https://github.com/haifengwubi/haifengwubi/releases/latest/download/'+a.dataset.file
+   a.removeAttribute('aria-disabled')
+  })
+ }catch{}
+}
+release()
+$('#copy').onclick=async function(){
+ const code=$('#command')
+ try{
+  await navigator.clipboard.writeText(code.textContent)
+  this.textContent='已复制'
+ }catch{
+  const range=document.createRange(),s=getSelection()
+  range.selectNodeContents(code)
+  s.removeAllRanges()
+  s.addRange(range)
+  this.textContent='已选中，请手动复制'
+ }
+ setTimeout(()=>this.textContent='复制',3000)
+}
+
+const rows=`CJK 统一汉字基本区|CJK Unified Ideographs|4E00–9FFF|20,992
+CJK 统一汉字扩展 A 区|CJK Unified Ideographs Extension A|3400–4DBF|6,592
+CJK 统一汉字扩展 B 区|CJK Unified Ideographs Extension B|20000–2A6DF|42,720
+CJK 统一汉字扩展 C 区|CJK Unified Ideographs Extension C|2A700–2B73F|4,160
+CJK 统一汉字扩展 D 区|CJK Unified Ideographs Extension D|2B740–2B81F|223
+CJK 统一汉字扩展 E 区|CJK Unified Ideographs Extension E|2B820–2CEAF|5,774
+CJK 统一汉字扩展 F 区|CJK Unified Ideographs Extension F|2CEB0–2EBEF|7,473
+CJK 统一汉字扩展 G 区|CJK Unified Ideographs Extension G|30000–3134F|4,939
+CJK 统一汉字扩展 H 区|CJK Unified Ideographs Extension H|31350–323AF|4,192
+CJK 统一汉字扩展 I 区|CJK Unified Ideographs Extension I|2EBF0–2EE5F|622
+CJK 统一汉字扩展 J 区|CJK Unified Ideographs Extension J|323B0–3347F|4,298
+CJK 兼容汉字|CJK Compatibility Ideographs|F900–FAFF|12
+康熙部首|Kangxi Radicals|2F00–2FDF|214
+CJK 部首补充|CJK Radicals Supplement|2E80–2EFF|115
+CJK 笔画|CJK Strokes|31C0–31EF|39
+表意文字描述字符|Ideographic Description Characters|2FF0–2FFF|16
+拉丁文补充-1|Latin-1 Supplement|0080–00FF|93
+拉丁文扩展-A|Latin Extended-A|0100–017F|128
+拉丁文扩展-B|Latin Extended-B|0180–024F|125
+国际音标扩展|IPA Extensions|0250–02AF|42
+占位修饰符号|Spacing Modifier Letters|02B0–02FF|14
+希腊字母及科普特字母|Greek and Coptic|0370–03FF|49
+西里尔字母|Cyrillic|0400–04FF|66
+常用标点|General Punctuation|2000–206F|35
+上标及下标|Superscripts and Subscripts|2070–209F|30
+货币符号|Currency Symbols|20A0–20CF|22
+类字母符号|Letterlike Symbols|2100–214F|7
+数字形式|Number Forms|2150–218F|39
+箭头|Arrows|2190–21FF|112
+数学运算符|Mathematical Operators|2200–22FF|256
+杂项工业符号|Miscellaneous Technical|2300–23FF|207
+带圈或括号的字母数字|Enclosed Alphanumerics|2460–24FF|160
+制表符|Box Drawing|2500–257F|128
+方块元素|Block Elements|2580–259F|32
+几何图形|Geometric Shapes|25A0–25FF|96
+杂项符号|Miscellaneous Symbols|2600–26FF|146
+装饰符号|Dingbats|2700–27BF|174
+杂项数学符号-A|Miscellaneous Mathematical Symbols-A|27C0–27EF|28
+盲文点字模型|Braille Patterns|2800–28FF|256
+补充箭头-B|Supplemental Arrows-B|2900–297F|128
+杂项数学符号-B|Miscellaneous Mathematical Symbols-B|2980–29FF|128
+补充数学运算符|Supplemental Mathematical Operators|2A00–2AFF|253
+CJK 符号和标点|CJK Symbols and Punctuation|3000–303F|37
+平假名|Hiragana|3040–309F|87
+片假名|Katakana|30A0–30FF|89
+注音符号|Bopomofo|3100–312F|40
+带圈 CJK 字母和月份|Enclosed CJK Letters and Months|3200–32FF|127
+CJK 兼容字符|CJK Compatibility|3300–33FF|161
+易经六十四卦符号|Yijing Hexagram Symbols|4DC0–4DFF|64
+字母表达形式|Alphabetic Presentation Forms|FB00–FB4F|2
+CJK 兼容形式|CJK Compatibility Forms|FE30–FE4F|27
+小写变体形式|Small Form Variants|FE50–FE6F|25
+半角及全角形式|Halfwidth and Fullwidth Forms|FF00–FFEF|107
+太玄经符号|Tai Xuan Jing Symbols|1D300–1D35F|87`.split('\n').map(line=>line.split('|'))
+function findRange(){
+ const q=$('#query').value.trim().toLowerCase().replace(/[\ufe0e\ufe0f]/g,'')
+ const cp=/^(u\+|0x)?[0-9a-f]{4,6}$/.test(q)?parseInt(q.replace(/^u\+/,''),16):
+  [...q].length===1&&q.codePointAt(0)>127?q.codePointAt(0):null
+ const groups=['','']
+ let n=0
+ rows.forEach(([cn,en,range,count],i)=>{
+  const [a,b]=range.split('–').map(x=>parseInt(x,16))
+  if(cp===null?!(cn+' '+en+' '+range).toLowerCase().includes(q):cp<a||cp>b)return
+  n++
+  groups[+(i>=16)]+=`<p><span>${cn}<small lang="en">${en}</small></span><code>U+${range}</code><b>${count}</b></p>`
+ })
+ $('#count').textContent=n?'匹配 '+n+' 个区段':'未找到匹配的区段'
+ $('#ranges').innerHTML=groups.map((g,i)=>g?`<h3>${i?'符号':'汉字、部首和笔画'} · 码位与收录数</h3>${g}`:'').join('')
+ $('#ranges').scrollTop=0
+}
+$('#query').oninput=findRange
+findRange()
+
+function landscape(){
+ const {sin,cos,exp,max,min,abs}=Math
+ const hill=(x,c,w)=>exp(-(((x-c)/w)**2))
+ const ridge=(x,c,w)=>max(0,1-abs(x-c)/w)
+ const rock=x=>sin(x/29)*11+cos(x/15)*6+sin(x/7)*4+sin(x/3.2)*2+sin(x*1.7)
+ const small=innerWidth<=760
+ const lines=small?26:38,waves=small?26:34
+ let draw=''
+ function layer(f,fill,stroke,opacity,width=1,start=0){
+  let d='M'
+  const step=start?(small?7.5:6):12
+  for(let x=start;x<=1440;x+=step)d+=x+' '+Math.round(f(x)*10)/10+' '
+  draw+=`<path d="${d}${fill?'V610H'+start+'Z':''}" fill="${fill?'var(--'+fill+')':'none'}" stroke="var(--${stroke})" stroke-width="${width}" opacity="${opacity}"/>`
+ }
+ const peaks=[
+  x=>113*hill(x,821,160)+190*hill(x,1330,250)+37*hill(x,545,128),
+  x=>182*hill(x,1440,250)+160*hill(x,980,166)+65*hill(x,725,126),
+  x=>max(318*ridge(x,1146,307),230*ridge(x,1050,236),202*ridge(x,1270,230))+82*hill(x,1060,319),
+  x=>93*hill(x,1075,167)+184*hill(x,1410,240)+61*ridge(x,1280,126)
+ ]
+ peaks.forEach((peak,j)=>{
+  const profile=(x,t)=>{
+   const u=x+(60*sin(x/112+j)+65)*t
+   const a=peak(u)
+   return 495+10*t-(a+min(a/60,1)*rock(u+j*53)*(1.2+sin(u/61)*.6))*(1-t)
   }
-
-  function renderKeys(animate) {
-    var other = state.v === '86' ? '98' : '86';
-    var glyphs = document.getElementById('glyphs');
-    glyphs.classList.toggle('typing', !!animate);
-    var delay = 0;
-    document.querySelectorAll('.keys').forEach(function (box) {
-      var zi = box.getAttribute('data-zi');
-      var code = CODES[state.v][zi], alt = CODES[other][zi];
-      box.innerHTML = '';
-      box.setAttribute('aria-label', zi + '：' + code.toUpperCase());
-      code.split('').forEach(function (ch, i) {
-        var k = document.createElement('span');
-        k.className = 'key' + (alt[i] !== ch ? ' new' : '');
-        k.textContent = ch;
-        if (animate) { k.style.animationDelay = delay + 'ms'; delay += 90; }
-        box.appendChild(k);
-      });
-    });
-    var w = CODES[state.v].words.map(function (p) { return p[0] + ' <code>' + p[1] + '</code>'; }).join('，');
-    document.getElementById('words').innerHTML = '打词组也只要四键：' + w + '。彩色的键表示 86、98 两版在这一码上不同。';
+  const start=j?390:300
+  layer(x=>profile(x,0),'sky','sky',1,1,start)
+  layer(x=>profile(x,0),j===3?'sea':'haze','haze',[.2,.35,.75,.88][j],1,start)
+  for(let k=0;k<lines;k++){
+   const t=k/lines
+   layer(x=>profile(x,t),null,j===3?'snow':'sea',[.16,.29,.86,.53][j]*(1-.84*t),small?2.1:1.7,start)
   }
-
-  function asset(name) {
-    return 'https://github.com/' + REPO + '/releases/latest/download/' + name;
-  }
-
-  function renderDownloads() {
-    document.querySelectorAll('[data-asset]').forEach(function (a) {
-      if (state.released) {
-        a.href = asset(a.getAttribute('data-asset'));
-      } else {
-        a.href = 'https://github.com/' + REPO + '/releases';
-      }
-    });
-    document.querySelectorAll('.dl tr').forEach(function (tr) {
-      tr.classList.toggle('mine', tr.getAttribute('data-os') === state.os && !!state.os);
-    });
-    var btn = document.getElementById('primary');
-    if (state.os === 'win' && state.released) {
-      btn.textContent = '下载 Windows 安装程序';
-      btn.href = asset('HaifengWubi-Setup.exe');
-    } else if (state.os === 'mac') {
-      btn.textContent = '查看 macOS 安装命令';
-      btn.href = '#download';
-    } else {
-      btn.textContent = state.os === 'linux' ? '选择 Linux 安装包' : '查看下载';
-      btn.href = '#download';
-    }
-  }
-
-  function setVersion(v) {
-    state.v = v;
-    body.setAttribute('data-v', v);
-    document.querySelectorAll('.switch button').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === v));
-    });
-    renderKeys(false);
-    renderDownloads();
-  }
-
-  document.querySelectorAll('.switch button').forEach(function (b) {
-    b.addEventListener('click', function () { setVersion(b.getAttribute('data-v')); });
-  });
-
-  document.querySelectorAll('.copy').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var text = document.getElementById(b.getAttribute('data-copy')).textContent;
-      var done = function () { b.textContent = '已复制'; setTimeout(function () { b.textContent = '复制'; }, 1500); };
-      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, function () {}); }
-    });
-  });
-
-  renderKeys(true);
-  renderDownloads();
-
-  fetch('https://api.github.com/repos/' + REPO + '/releases/latest')
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (rel) {
-      var el = document.getElementById('release');
-      if (rel && rel.tag_name) {
-        state.released = true;
-        el.textContent = '最新版 ' + rel.tag_name.replace(/^v/, '') + '，' + (rel.published_at || '').slice(0, 10) + ' 发布';
-      } else {
-        el.textContent = '首个正式版即将发布';
-      }
-      renderDownloads();
-    })
-    .catch(function () {});
-})();
+ })
+ for(let i=0;i<=waves;i++){
+  const t=i/waves,k=48*t
+  layer(x=>478+t*177+sin(x/74+k*.16)*8-(24+26*t)*hill(x,50+242*t,245)-20*hill(x,865-565*t,176)+cos(x/23-k*.15)*1.2,k===0?'sea':null,'snow',k===0?1:.9-.62*t,small?2:1.5)
+ }
+ $('#scape').innerHTML=draw
+}
+landscape()
 </script>
 </body>
 </html>
