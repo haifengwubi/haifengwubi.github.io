@@ -8,9 +8,9 @@
 <title>海峰五笔</title>
 <meta name="description" content="海峰五笔 10.0.0，86 版与 98 版，收录 Unicode 18.0 的 105,988 个字符。提供 Windows、macOS、Linux 输入法和码表。">
 <style>
-:root{--paper:#fcfdfe;--sky:#eff3f8;--ink:#172747;--soft:#4b5a70;--line:#cad3df;--red:#b13524;--blue:#20569c;--sky-top:#fffefb;--sky-mid:#fff0dc;--sky-low:#ffd8b9;--cloud-a:#e8918a;--cloud-m:#f09a6c;--cloud-b:#f3b65a;--o0:.25;--o1:.36;--o2:.4;--gs:.24;--sun-core:#fffef6;--sun-mid:#fffbe9;--sun-rim:#ffbe60;--sun-halo:#ffab56;--ha:.42;--sun-line:#f0c46c;--sl:.8;--hill0:#dfe8d9;--hill1:#acccb4;--hill2:#80b693;--hill3:#2b8064;--ridge:#104f40;--r0:.16;--r1:.28;--r2:.66;--r3:.6;--sea-top:#2b5eaa;--sea-low:#183e81;--foam:#c5e3ff;--wa:.83;--wb:.24;--serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+:root{--paper:#fcfdfe;--sky:#eff3f8;--ink:#172747;--soft:#4b5a70;--line:#cad3df;--red:#b13524;--blue:#20569c;--hf-zenith:#edf4fa;--hf-sky:linear-gradient(to bottom,var(--hf-zenith) 14%,#f9ecde 39%,#f6d4b8 58%,#ffcfb0 77%);--cloud-a:#e8918a;--cloud-m:#f09a6c;--cloud-b:#f3b65a;--o0:.25;--o1:.36;--o2:.4;--gs:.24;--hf-high:#fffffc;--hf-core:#fffef6;--hf-low:#fff6d5;--hf-foot:#ffe4a7;--hf-glow:#ffe8b0;--hf-mist:#ffe0a0;--hf-space:#ffe0a3;--hf-haze:.56;--hf-a0:.91;--hf-a1:.73;--hf-a2:.46;--hf-a3:.21;--hill0:#dfe8d9;--hill1:#acccb4;--hill2:#80b693;--hill3:#2b8064;--ridge:#104f40;--r0:.16;--r1:.28;--r2:.66;--r3:.6;--sea-top:#2b5eaa;--sea-low:#183e81;--foam:#c5e3ff;--wa:.83;--wb:.24;--serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
 @media(prefers-color-scheme:dark){
-:root{--paper:#101625;--sky:#1b263d;--ink:#eff3fc;--soft:#bcc9df;--line:#364661;--red:#ff9982;--blue:#9ac9ff;--sky-top:#101631;--sky-mid:#292b51;--sky-low:#69445d;--cloud-a:#e98a8e;--cloud-m:#f29a6a;--cloud-b:#f5be6a;--o0:.2;--o1:.28;--o2:.33;--gs:.16;--sun-core:#fff6dc;--sun-mid:#fff0cf;--sun-rim:#ffb35c;--sun-halo:#ff9a4c;--ha:.36;--sun-line:#ffe3ab;--sl:0;--hill0:#364b5a;--hill1:#305756;--hill2:#235b4f;--hill3:#123d36;--ridge:#84cda2;--r0:.14;--r1:.21;--r2:.43;--r3:.37;--sea-top:#1c4382;--sea-low:#0e234e;--foam:#85bbf7;--wa:.71;--wb:.19}
+:root{--paper:#101625;--sky:#1b263d;--ink:#eff3fc;--soft:#bcc9df;--line:#364661;--red:#ff9982;--blue:#9ac9ff;--hf-zenith:#101631;--hf-sky:linear-gradient(to bottom,var(--hf-zenith) 26%,#292b51 58%,#69445d 77%);--cloud-a:#e98a8e;--cloud-m:#f29a6a;--cloud-b:#f5be6a;--o0:.2;--o1:.28;--o2:.33;--gs:.16;--hf-high:#fffdeb;--hf-core:#fff7d9;--hf-low:#ffe8ac;--hf-foot:#ffd183;--hf-glow:#ffde9d;--hf-mist:#ffb869;--hf-space:#ff904f;--hf-haze:.43;--hf-a0:.8;--hf-a1:.55;--hf-a2:.29;--hf-a3:.12;--hill0:#364b5a;--hill1:#305756;--hill2:#235b4f;--hill3:#123d36;--ridge:#84cda2;--r0:.14;--r1:.21;--r2:.43;--r3:.37;--sea-top:#1c4382;--sea-low:#0e234e;--foam:#85bbf7;--wa:.71;--wb:.19}
 }
 @media(max-width:760px){:root{--gs:.2}}
 @media(max-width:760px) and (prefers-color-scheme:dark){:root{--gs:.14}}
@@ -32,7 +32,10 @@ header{min-height:84px;flex-wrap:wrap;column-gap:1rem}
 nav{gap:.3rem clamp(1.3rem,3vw,3.5rem);font-size:.95rem;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .brand{font-size:1.25rem;letter-spacing:.1em;gap:.7rem;font-weight:700}
 #mark{width:40px;height:40px}
-.cover{background:var(--sky-top)}
+.cover{background:var(--hf-zenith)}
+.hero{background-image:var(--hf-sky);background-repeat:no-repeat;background-position:center bottom}
+@media(min-width:761px) and (prefers-color-scheme:light){.hero{background-image:radial-gradient(ellipse 43% 56% at 0% 62%,#fffbf3b3,#fff9ef80 44%,#fff6e300),var(--hf-sky)}}
+@media(max-width:760px){.hero{background-size:100% 63vw}}
 .hero{min-height:clamp(554px,44vw,750px);isolation:isolate;position:relative;overflow:hidden}
 .land,#sun{position:absolute;z-index:-1}
 .land{inset:0;width:100%;height:100%;display:block}
@@ -132,13 +135,13 @@ section>div:first-child{margin-bottom:1.5rem}
 <body>
 <div class="cover" id="top">
 <header class="wrap">
-<a href="#top" class="brand"><svg id="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><g id="seal"><path fill="#222" d="M38 0 10 0 9.35 0.02 8.69 0.09 8.05 0.19 7.41 0.34 6.79 0.53 6.17 0.76 5.58 1.03 5 1.34 4.44 1.69 3.91 2.07 3.41 2.48 2.93 2.93 2.48 3.41 2.07 3.91 1.69 4.44 1.34 5 1.03 5.58 0.76 6.17 0.53 6.79 0.34 7.41 0.19 8.05 0.09 8.69 0.02 9.35 0 10 0 38 0.02 38.65 0.09 39.31 0.19 39.95 0.34 40.59 0.53 41.21 0.76 41.83 1.03 42.42 1.34 43 1.69 43.56 2.07 44.09 2.48 44.59 2.93 45.07 3.41 45.52 3.91 45.93 4.44 46.31 5 46.66 5.58 46.97 6.17 47.24 6.79 47.47 7.41 47.66 8.05 47.81 8.69 47.91 9.35 47.98 10 48 38 48 38.65 47.98 39.31 47.91 39.95 47.81 40.59 47.66 41.21 47.47 41.83 47.24 42.42 46.97 43 46.66 43.56 46.31 44.09 45.93 44.59 45.52 45.07 45.07 45.52 44.59 45.93 44.09 46.31 43.56 46.66 43 46.97 42.42 47.24 41.83 47.47 41.21 47.66 40.59 47.81 39.95 47.91 39.31 47.98 38.65 48 38 48 10 47.98 9.35 47.91 8.69 47.81 8.05 47.66 7.41 47.47 6.79 47.24 6.17 46.97 5.58 46.66 5 46.31 4.44 45.93 3.91 45.52 3.41 45.07 2.93 44.59 2.48 44.09 2.07 43.56 1.69 43 1.34 42.42 1.03 41.83 0.76 41.21 0.53 40.59 0.34 39.95 0.19 39.31 0.09 38.65 0.02 Z"/> <path fill="#fff" d="M35 13 28.21 13 24.47 13 16.74 13 13 13 13 16.74 13 22.13 13 25.87 16.74 25.87 21.73 25.87 20.59 31.26 13 31.26 13 35 19.79 35 23.53 35 31.26 35 35 35 35 31.26 35 25.87 35 22.13 31.26 22.13 26.27 22.13 27.41 16.74 35 16.74 Z M31.26 25.87 31.26 31.26 24.33 31.26 25.47 25.87 Z M16.74 22.13 16.74 16.74 23.67 16.74 22.53 22.13 Z"/></g></svg>海峰五笔</a>
+<a href="#top" class="brand"><svg id="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><g id="seal"><path fill="#222" d="M38 0 10 0 9.35 0.02 8.69 0.09 8.05 0.19 7.41 0.34 6.79 0.53 6.17 0.76 5.58 1.03 5 1.34 4.44 1.69 3.91 2.07 3.41 2.48 2.93 2.93 2.48 3.41 2.07 3.91 1.69 4.44 1.34 5 1.03 5.58 0.76 6.17 0.53 6.79 0.34 7.41 0.19 8.05 0.09 8.69 0.02 9.35 0 10 0 38 0.02 38.65 0.09 39.31 0.19 39.95 0.34 40.59 0.53 41.21 0.76 41.83 1.03 42.42 1.34 43 1.69 43.56 2.07 44.09 2.48 44.59 2.93 45.07 3.41 45.52 3.91 45.93 4.44 46.31 5 46.66 5.58 46.97 6.17 47.24 6.79 47.47 7.41 47.66 8.05 47.81 8.69 47.91 9.35 47.98 10 48 38 48 38.65 47.98 39.31 47.91 39.95 47.81 40.59 47.66 41.21 47.47 41.83 47.24 42.42 46.97 43 46.66 43.56 46.31 44.09 45.93 44.59 45.52 45.07 45.07 45.52 44.59 45.93 44.09 46.31 43.56 46.66 43 46.97 42.42 47.24 41.83 47.47 41.21 47.66 40.59 47.81 39.95 47.91 39.31 47.98 38.65 48 38 48 10 47.98 9.35 47.91 8.69 47.81 8.05 47.66 7.41 47.47 6.79 47.24 6.17 46.97 5.58 46.66 5 46.31 4.44 45.93 3.91 45.52 3.41 45.07 2.93 44.59 2.48 44.09 2.07 43.56 1.69 43 1.34 42.42 1.03 41.83 0.76 41.21 0.53 40.59 0.34 39.95 0.19 39.31 0.09 38.65 0.02 Z"/> <path fill="#fff" d="M36.00 12.00 L28.59 12.00 L24.51 12.00 L16.08 12.00 L12.00 12.00 L12.00 16.08 L12.00 21.96 L12.00 26.04 L16.08 26.04 L21.53 26.04 L20.28 31.92 L12.00 31.92 L12.00 36.00 L19.41 36.00 L23.49 36.00 L31.92 36.00 L36.00 36.00 L36.00 31.92 L36.00 26.04 L36.00 21.96 L31.92 21.96 L26.47 21.96 L27.72 16.08 L36.00 16.08 Z M31.92 26.04 L31.92 31.92 L24.36 31.92 L25.61 26.04 Z M16.08 21.96 L16.08 16.08 L23.64 16.08 L22.39 21.96 Z"/></g></svg>海峰五笔</a>
 <nav aria-label="主导航"><a href="#download">下载安装</a><a href="#unicode">收字范围</a><a href="#input">词库与设置</a><a href="#about">关于</a><a href="https://github.com/haifengwubi/haifengwubi">GitHub</a></nav>
 </header>
 <div class="hero">
-<svg id="sky" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"><defs><linearGradient id="skyg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset=".26" style="stop-color:var(--sky-top)"/><stop offset=".58" style="stop-color:var(--sky-mid)"/><stop offset=".77" style="stop-color:var(--sky-low)"/></linearGradient><linearGradient id="seag" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="600"><stop offset="0" style="stop-color:var(--sea-top)"/><stop offset="1" style="stop-color:var(--sea-low)"/></linearGradient></defs><rect width="1440" height="600" fill="url(#skyg)"/></svg>
+<svg id="sky" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"><defs><linearGradient id="seag" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="600"><stop offset="0" style="stop-color:var(--sea-top)"/><stop offset="1" style="stop-color:var(--sea-low)"/></linearGradient></defs></svg>
 <svg id="clouds" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"><defs><linearGradient id="cg0"><stop offset="0" style="stop-color:var(--cloud-a);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--cloud-a)"/><stop offset=".75" style="stop-color:var(--cloud-a)"/><stop offset="1" style="stop-color:var(--cloud-a);stop-opacity:0"/></linearGradient><linearGradient id="cg1"><stop offset="0" style="stop-color:var(--cloud-m);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--cloud-m)"/><stop offset=".75" style="stop-color:var(--cloud-m)"/><stop offset="1" style="stop-color:var(--cloud-m);stop-opacity:0"/></linearGradient><linearGradient id="cg2"><stop offset="0" style="stop-color:var(--cloud-b);stop-opacity:0"/><stop offset=".25" style="stop-color:var(--cloud-b)"/><stop offset=".75" style="stop-color:var(--cloud-b)"/><stop offset="1" style="stop-color:var(--cloud-b);stop-opacity:0"/></linearGradient><radialGradient id="cs0"><stop offset="0" style="stop-color:var(--cloud-a);stop-opacity:var(--gs)"/><stop offset="1" style="stop-color:var(--cloud-a);stop-opacity:0"/></radialGradient><radialGradient id="cs1"><stop offset="0" style="stop-color:var(--cloud-m);stop-opacity:var(--gs)"/><stop offset="1" style="stop-color:var(--cloud-m);stop-opacity:0"/></radialGradient><radialGradient id="cs2"><stop offset="0" style="stop-color:var(--cloud-b);stop-opacity:var(--gs)"/><stop offset="1" style="stop-color:var(--cloud-b);stop-opacity:0"/></radialGradient></defs><g id="glow-lines"></g></svg>
-<svg id="sun" aria-hidden="true" viewBox="-132.5 -95 265 190"><defs><radialGradient id="halo"><stop offset=".38" style="stop-color:var(--sun-halo);stop-opacity:var(--ha)"/><stop offset="1" style="stop-color:var(--sun-halo);stop-opacity:0"/></radialGradient><radialGradient id="disc"><stop offset="0" style="stop-color:var(--sun-core)"/><stop offset=".76" style="stop-color:var(--sun-mid)"/><stop offset="1" style="stop-color:var(--sun-rim)"/></radialGradient></defs><ellipse rx="132.5" ry="95" fill="url(#halo)"/><circle r="50" fill="url(#disc)" style="stroke:var(--sun-line);stroke-opacity:var(--sl);stroke-width:.8;vector-effect:non-scaling-stroke"/></svg>
+<svg id="sun" aria-hidden="true" viewBox="-132.5 -95 265 190" style="overflow:visible;pointer-events:none"><defs><radialGradient id="hf-air"><stop offset="0" style="stop-color:var(--hf-space)"/><stop offset=".24" style="stop-color:var(--hf-space);stop-opacity:.87"/><stop offset=".57" style="stop-color:var(--hf-space);stop-opacity:.38"/><stop offset="1" style="stop-color:var(--hf-space);stop-opacity:0"/></radialGradient><radialGradient id="hf-near"><stop offset=".33333" style="stop-color:var(--hf-glow);stop-opacity:var(--hf-a0)"/><stop offset=".36333" style="stop-color:var(--hf-glow);stop-opacity:var(--hf-a1)"/><stop offset=".43333" style="stop-color:var(--hf-mist);stop-opacity:var(--hf-a2)"/><stop offset=".56667" style="stop-color:var(--hf-mist);stop-opacity:var(--hf-a3)"/><stop offset="1" style="stop-color:var(--hf-mist);stop-opacity:0"/></radialGradient><linearGradient id="hf-disc" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--hf-high)"/><stop offset=".49" style="stop-color:var(--hf-core)"/><stop offset=".75" style="stop-color:var(--hf-low)"/><stop offset="1" style="stop-color:var(--hf-foot)"/></linearGradient><radialGradient id="hf-limb"><stop offset=".12" stop-color="#ffce76" stop-opacity="0"/><stop offset=".75" stop-color="#ffce76" stop-opacity=".012"/><stop offset="1" stop-color="#ffce76" stop-opacity=".06"/></radialGradient></defs><ellipse cy="14" rx="285" ry="170" fill="url(#hf-air)" style="opacity:var(--hf-haze)"/><circle r="150" fill="url(#hf-near)"/><circle r="50" fill="url(#hf-disc)"/><circle r="50" fill="url(#hf-limb)"/></svg>
 <svg id="scape" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"></svg>
 <div class="wrap intro">
 <h1>数码时代<br>延续华夏文脉</h1>
@@ -150,7 +153,8 @@ section>div:first-child{margin-bottom:1.5rem}
 <main class="wrap">
 <section id="download">
 <div><h2>下载与安装</h2><p>装好后与系统自带输入法一样使用。</p><p class="status">10.0.0 即将发布</p>
-<a data-file="SHA256SUMS.txt" aria-disabled="true">SHA256SUMS.txt 校验值</a></div>
+<a data-file="SHA256SUMS.txt" aria-disabled="true">SHA256SUMS.txt 校验值</a>
+<p id="gh-dl" hidden>下载不顺时，可到 <a href="https://github.com/haifengwubi/haifengwubi/releases/latest">GitHub 发布页</a> 下载同样的文件。</p></div>
 <div>
 <div id="platform" class="switch" role="group" aria-label="选择平台、码表或字体">
 <button>Windows</button><button>macOS</button><button>Linux</button><button>码表</button><button id="fonts" aria-controls="font-guide">字体</button>
@@ -283,21 +287,19 @@ platform(location.hash==='#fonts'?4:/Mac/i.test(os)?1:/Linux/i.test(os)&&!/Andro
 $('#unicode a').onclick=()=>platform(4)
 addEventListener('hashchange',()=>{if(location.hash==='#fonts')platform(4)})
 
-async function release(){
- try{
-  const r=await fetch('https://api.github.com/repos/haifengwubi/haifengwubi/releases/latest')
-  if(!r.ok)return
-  const v=await r.json()
-  if(!v.tag_name||!v.published_at||v.draft||v.prerelease)return
-  const version=v.tag_name.replace(/^v/i,'')
-  all('.status').forEach(e=>e.textContent=version+' · '+v.published_at.slice(0,10))
-  all('[data-file]').forEach(a=>{
-   a.href='https://github.com/haifengwubi/haifengwubi/releases/latest/download/'+a.dataset.file
-   a.removeAttribute('aria-disabled')
-  })
- }catch{}
+// 首版的版本号与日期在发布时写进页面；之后以下载点的 latest.json 为准。不在访问时去查 GitHub 的接口，大陆常连不上
+const REL=null
+if(REL){
+ const show=v=>all('.status').forEach(e=>e.textContent=v.version+' · '+v.date)
+ show(REL)
+ all('[data-file]').forEach(a=>{
+  a.href='https://dl.okuc.net:8443/'+a.dataset.file
+  a.removeAttribute('aria-disabled')
+ })
+ $('#gh-dl').hidden=false
+ fetch('https://dl.okuc.net:8443/latest.json',{cache:'no-store'})
+  .then(r=>r.ok?r.json():null).then(v=>{if(v&&v.version&&v.date)show(v)}).catch(()=>{})
 }
-release()
 $('#copy').onclick=async function(){
  const code=$('#command')
  try{
