@@ -288,7 +288,7 @@ $('#unicode a').onclick=()=>platform(4)
 addEventListener('hashchange',()=>{if(location.hash==='#fonts')platform(4)})
 
 // 首版的版本号与日期在发布时写进页面；之后以下载点的 latest.json 为准。不在访问时去查 GitHub 的接口，大陆常连不上
-const REL=null
+const REL={"version":"10.0.0","date":"2026-12-20"}
 if(REL){
  const show=v=>all('.status').forEach(e=>e.textContent=v.version+' · '+v.date)
  show(REL)
