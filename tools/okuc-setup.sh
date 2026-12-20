@@ -165,8 +165,15 @@ umask 022
 exec 9>>"$ROOT/tmp/.lock"
 flock -n 9 || { echo "上一次下载同步还没结束" >&2; exit 0; }
 
-json=$(curl -fsS --retry 3 --max-time 60 -H 'Accept: application/vnd.github+json' "$API") \
-  || { echo "暂时读不到 GitHub 的发布信息，下次再试" >&2; exit 0; }
+resp=$(curl -sS --retry 3 --max-time 60 -H 'Accept: application/vnd.github+json' -w '\n%{http_code}' "$API") \
+  || { echo "暂时连不上 GitHub，下次再试" >&2; exit 0; }
+code=${resp##*$'\n'}
+json=${resp%$'\n'*}
+case $code in
+  200) ;;
+  404) echo "GitHub 上还没有正式发布的版本" >&2; exit 0 ;;
+  *)   echo "GitHub 返回 $code，下次再试" >&2; exit 0 ;;
+esac
 tag=$(jq -r '.tag_name // empty' <<<"$json")
 [[ $tag =~ ^v[0-9][0-9A-Za-z.+-]*$ ]] || { echo "还没有正式发布的版本" >&2; exit 0; }
 date=$(jq -r '.published_at // empty' <<<"$json")
@@ -358,6 +365,8 @@ http://$DOMAIN, http://www.$DOMAIN {
 CADDYFILE
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
   || { caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; die "Caddy 配置校验失败。"; }
+# 校验时以 root 身份建出的日志文件，要交还给 Caddy 服务自己的用户
+chown -R caddy:caddy /var/log/caddy
 
 # ---------------------------------------------------------------- 定时任务
 cat > /etc/systemd/system/okuc-site-sync.service <<'UNIT'
@@ -438,7 +447,12 @@ fi
 
 # ---------------------------------------------------------------- 启动
 systemctl enable caddy >/dev/null 2>&1
-systemctl restart caddy
+systemctl restart caddy || true
+sleep 2
+if ! systemctl is-active --quiet caddy; then
+  journalctl -u caddy -n 15 --no-pager >&2 || true
+  die "Caddy 没能启动，原因见上面的日志。"
+fi
 systemctl enable --now okuc-site-sync.timer okuc-dl-sync.timer okuc-dl-cap.timer >/dev/null
 /usr/local/bin/okuc-dl-cap >/dev/null || true
 say "同步主页和下载"
@@ -467,7 +481,7 @@ say "安装完成"
 cat <<DONE
   主页：https://$site/
   下载：https://$site/Software/
-  Cloudflare 里 $DOMAIN 这个域名还要设好三处：
+  Cloudflare 里 $DOMAIN 需要这三处设置（已设好的可略过）：
     1. DNS：$DOMAIN 加一条 A 记录指向 $ip，www 加一条 CNAME 指向 $DOMAIN，两条都选“已代理”（橙色云朵）；
     2. SSL/TLS 加密模式选“完全（严格）”；
     3. “始终使用 HTTPS”和 Bot Fight Mode（自动程序攻击模式）保持关闭。
