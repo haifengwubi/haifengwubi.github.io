@@ -8,7 +8,7 @@
 - `assets/haifengwubi.svg`：海峰五笔标志，用作网页图标。
 - `tools/okuc-setup.sh`：okuc.net 服务器的安装脚本（Ubuntu / Debian），网站经 Cloudflare 代理。
 
-下载目录 <https://okuc.net/haifengwubi/download/> 每 10 分钟从主仓库同步一次最新正式版，文件逐个核对大小和 SHA-256 后才上线，只保留最近两版。主页的下载链接指向这里的最新版文件，版本号和发布日期取自 `download/latest.json`，所以发布新版时主页不用改。主页另附 GitHub 发布页作备用下载。服务器每月发出的流量设有上限，超过后下载自动转到 GitHub，下月初恢复。
+下载目录 <https://okuc.net/haifengwubi/download/> 每 10 分钟从主仓库同步一次最新正式版，文件逐个核对大小和 SHA-256 后才上线；各版本永久保留，每版一个目录（如 `download/v10.0.0/`），附文件清单。主页的下载链接指向这里的最新版文件，版本号和发布日期取自 `download/latest.json`，所以发布新版时主页不用改。主页另附 GitHub 发布页作备用下载。服务器每月发出的流量设有上限，超过后下载自动转到 GitHub，下月初恢复。
 
 `mac.sh` 先从 okuc.net 下载，下不到再从 GitHub 下载，两处都核对 SHA-256。
 

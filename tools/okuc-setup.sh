@@ -22,7 +22,7 @@
 #   3. 海峰五笔主页 https://okuc.net/haifengwubi/ ：每 10 分钟查一次 GitHub 上主页仓库的 main 分支，
 #      有更新就取下整份文件，齐全才换上。macOS 安装脚本在 https://okuc.net/haifengwubi/mac.sh 。
 #   4. 海峰五笔下载 https://okuc.net/haifengwubi/download/ ：每 10 分钟查一次 GitHub 上的最新正式版，
-#      有新版就下载全部文件，逐个核对大小和 SHA-256，无误才上线；只留最近两版。
+#      有新版就下载全部文件，逐个核对大小和 SHA-256，无误才上线；各版本永久保留，每版一个目录，附文件清单。
 #      最新版：/haifengwubi/download/文件名；指定版本：/haifengwubi/download/v版本号/文件名。
 #   5. 旧资料按原路径放在 /srv/okuc-root/Software/ 下，照原地址下载；直接打开 /Software/ 或文件不存在时，转到海峰五笔主页。
 #   6. 每小时统计本月 okuc.net 发出的流量，超过上限（默认 200 GB）就把海峰五笔的下载转到 GitHub，下月 1 日自动恢复。
@@ -157,13 +157,13 @@ chmod 755 /usr/local/bin/okuc-site-sync
 # ---------------------------------------------------------------- 下载同步脚本
 cat > /usr/local/bin/okuc-dl-sync <<'SYNC'
 #!/bin/bash
-# 从 GitHub 同步海峰五笔最新版到下载目录；核对无误才上线，只保留最近两版
+# 从 GitHub 同步海峰五笔最新正式版到下载目录；核对无误才上线，各版本永久保留
 set -euo pipefail
 REPO=${REPO:-haifengwubi/haifengwubi}
 API=${API:-https://api.github.com/repos/$REPO/releases/latest}
 ROOT=${ROOT:-/srv/okuc-dl}
 WWW=$ROOT/www
-KEEP=${KEEP:-2}
+KEEP=${KEEP:-0}        # 只留最近几版；0 表示全部保留
 umask 022
 exec 9>>"$ROOT/tmp/.lock"
 flock -n 9 || { echo "上一次下载同步还没结束" >&2; exit 0; }
@@ -209,6 +209,7 @@ fi
 # 顶层文件名指向最新版
 for f in "$WWW/$tag"/*; do
   b=${f##*/}
+  [ "$b" = index.html ] && continue
   ln -sfn "$tag/$b" "$WWW/.$b.new"
   mv -Tf "$WWW/.$b.new" "$WWW/$b"
 done
@@ -220,23 +221,52 @@ done
 if [ ! -f "$WWW/$tag/.date" ]; then echo "$date" > "$WWW/$tag/.date"; fi
 printf '{"version":"%s","date":"%s"}\n' "${tag#v}" "$(cat "$WWW/$tag/.date")" > "$WWW/.latest.json.new"
 mv -f "$WWW/.latest.json.new" "$WWW/latest.json"
-# 只留最近几版
-find "$WWW" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -V | head -n -"$KEEP" \
-  | while read -r old; do rm -rf "${WWW:?}/$old"; done
+# 只留最近几版（KEEP=0 时全部保留）
+if [ "$KEEP" -gt 0 ]; then
+  find "$WWW" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -V | head -n -"$KEEP" \
+    | while read -r old; do rm -rf "${WWW:?}/$old"; done
+fi
+versions=$(find "$WWW" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -rV)
 
-# 下载目录首页：当前版本与文件清单
-{
-  printf '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-  printf '<title>海峰五笔下载</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}'
-  printf 'td{padding:.2rem 1rem .2rem 0}code{font-size:.8rem;word-break:break-all;color:#555}</style>'
-  printf '<h1>海峰五笔下载</h1><p>当前版本 %s。<a href="https://okuc.net/haifengwubi/">回到海峰五笔主页</a></p><table>' "${tag#v}"
+style='<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}td{padding:.2rem 1rem .2rem 0}code{font-size:.8rem;word-break:break-all;color:#555}</style>'
+# 一个版本的文件表：每个文件一行，下面一行是它的 SHA-256
+filetable() {
+  printf '<table>'
   while read -r sum name; do
-    size=$(stat -c%s "$WWW/$tag/$name")
+    size=$(stat -c%s "$1/$name")
     printf '<tr><td><a href="%s">%s</a></td><td>%s KB</td></tr><tr><td colspan="2"><code>SHA-256 %s</code></td></tr>' \
       "$name" "$name" "$(( (size+1023)/1024 ))" "$sum"
-  done < "$WWW/$tag/SHA256SUMS.txt"
-  printf '</table><p>下载不顺时，可到 <a href="https://github.com/%s/releases/tag/%s">GitHub 发布页</a> 下载同样的文件。</p></html>\n' \
-    "$REPO" "$tag"
+  done < "$1/SHA256SUMS.txt"
+  printf '</table>'
+}
+
+# 各版本目录里的文件清单
+for v in $versions; do
+  dir=$WWW/$v
+  [ -f "$dir/SHA256SUMS.txt" ] || continue
+  {
+    printf '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+    printf '<title>海峰五笔 %s</title>%s' "${v#v}" "$style"
+    printf '<h1>海峰五笔 %s</h1><p>发布于 %s。<a href="../">全部版本</a>　<a href="https://okuc.net/haifengwubi/">海峰五笔主页</a></p>' \
+      "${v#v}" "$(cat "$dir/.date" 2>/dev/null)"
+    filetable "$dir"
+    printf '<p>也可到 <a href="https://github.com/%s/releases/tag/%s">GitHub 发布页</a> 下载同样的文件。</p></html>\n' "$REPO" "$v"
+  } > "$dir/.index.html.new"
+  mv -f "$dir/.index.html.new" "$dir/index.html"
+done
+
+# 下载目录首页：最新正式版的文件，以及全部版本
+{
+  printf '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+  printf '<title>海峰五笔下载</title>%s' "$style"
+  printf '<h1>海峰五笔下载</h1><p>最新正式版 %s，发布于 %s。<a href="https://okuc.net/haifengwubi/">回到海峰五笔主页</a></p>' \
+    "${tag#v}" "$(cat "$WWW/$tag/.date")"
+  filetable "$WWW/$tag"
+  printf '<h2>全部版本</h2><ul>'
+  for v in $versions; do
+    printf '<li><a href="%s/">%s</a>，发布于 %s</li>' "$v" "${v#v}" "$(cat "$WWW/$v/.date" 2>/dev/null)"
+  done
+  printf '</ul><p>下载不顺时，可到 <a href="https://github.com/%s/releases">GitHub 发布页</a> 下载同样的文件。</p></html>\n' "$REPO"
 } > "$WWW/.index.html.new"
 mv -f "$WWW/.index.html.new" "$WWW/index.html"
 SYNC
@@ -282,6 +312,8 @@ file_server
 SERVE
 cat > /etc/caddy/okuc-dl-capped.caddy <<CAPPED
 route {
+	@verdir path_regexp verdir ^/(v[0-9][^/]*)/?\$
+	redir @verdir https://github.com/$REPO/releases/tag/{re.verdir.1} 302
 	@ver path_regexp ver ^/(v[0-9][^/]*)/([^/]+)\$
 	redir @ver https://github.com/$REPO/releases/download/{re.ver.1}/{re.ver.2} 302
 	@file path_regexp file ^/([^/]+\\.[A-Za-z0-9]+)\$
