@@ -5,8 +5,10 @@
 <title>海峰五笔</title>
 <link rel="icon" href="/assets/haifengwubi.svg" type="image/svg+xml">
 <script>
-// 旧站的下载目录 okuc.net/Software/ 及其下的旧文件地址，一律转到首页的下载区
-if (/^\/software(\/|$)/i.test(location.pathname)) location.replace('/#download')
+// okuc.net 上，海峰五笔的一切都在 /Software/ 下；GitHub 上的备用主页在根目录
+var home = /(^|\.)okuc\.net$/i.test(location.hostname) ? '/Software/' : '/'
+// 旧站 /Software/ 下已不存在的文件地址，一律转到主页的下载区
+if (/^\/software(\/|$)/i.test(location.pathname)) location.replace(home + '#download')
 </script>
 <style>
 :root{color-scheme:light dark;--ink:#172747;--paper:#fcfdfe;--link:#2b5eaa}
@@ -14,5 +16,6 @@ if (/^\/software(\/|$)/i.test(location.pathname)) location.replace('/#download')
 body{margin:0;min-height:100vh;display:grid;place-content:center;padding:0 1.5rem;background:var(--paper);color:var(--ink);font:1.125rem/1.8 "Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif}
 a{color:var(--link)}
 </style>
-<p>没有这个页面。<a href="/">回到海峰五笔主页</a></p>
+<p>没有这个页面。<a id="home" href="/">回到海峰五笔主页</a></p>
+<script>document.getElementById('home').href = home</script>
 </html>

@@ -1,21 +1,29 @@
 #!/bin/bash
-# 海峰五笔网站 okuc.net 安装脚本（Ubuntu / Debian）
+# okuc.net 服务器与海峰五笔栏目安装脚本（Ubuntu / Debian）
 #
 # 用法（以 root 运行）：
 #   安装或更新：bash okuc-setup.sh
-#   卸载：      bash okuc-setup.sh --remove
+#   卸载海峰五笔栏目：bash okuc-setup.sh --remove
 # 可选参数（环境变量）：DOMAIN=okuc.net  PORT=443  CAP_GB=200
+#
+# okuc.net 是通用域名，海峰五笔只占 /Software/ 及其下的路径，根目录等留给以后的个人博客等用途。
 #
 # 做的事：
 #   1. 装 Caddy（官方软件源）。网站只用 TCP 80 和 443：80 用来申请 HTTPS 证书、把 http 转到 https，
-#      443 提供网页和下载。不开 HTTP/3，不占 UDP 端口。Docker 和代理的设置一概不动。
-#      网站放在 Cloudflare 代理之后，本机 IP 不出现在域名记录里。
-#   2. 主页 https://okuc.net/ ：每 10 分钟查一次 GitHub 上主页仓库的 main 分支，有更新就取下整份文件，齐全才换上。
-#      www.okuc.net 转到 okuc.net。
-#   3. 下载 https://okuc.net/Software/ ：每 10 分钟查一次 GitHub 上的最新正式版，有新版就下载全部文件，
-#      逐个核对大小和 SHA-256，无误才上线；只留最近两版。
-#      最新版：https://okuc.net/Software/文件名；指定版本：https://okuc.net/Software/v版本号/文件名。
-#   4. 每小时统计本月本机发出的流量，超过上限（默认 200 GB）就把下载转到 GitHub，下月 1 日自动恢复。
+#      443 提供网页。不开 HTTP/3，不占 UDP 端口。Docker 和代理的设置一概不动。
+#      网站放在 Cloudflare 代理之后，本机 IP 不出现在域名记录里。www.okuc.net 转到 okuc.net。
+#   2. Caddy 配置分层存放，以后加别的网站或栏目互不干扰：
+#        /etc/caddy/Caddyfile                  总入口：全局设置，引入 sites/ 下各域名的配置
+#        /etc/caddy/sites/okuc.net.caddy       okuc.net：证书、日志、压缩，引入 okuc.net.d/ 下各栏目
+#        /etc/caddy/okuc.net.d/software.caddy  海峰五笔栏目
+#        /etc/caddy/okuc.net.d/root.caddy      根目录：暂时把 okuc.net/ 转到 /Software/，其余取 /srv/okuc-root 下的静态文件
+#      重新运行本脚本只重写海峰五笔栏目；其余几个文件已存在就不动，可以自行修改。
+#   3. 海峰五笔主页 https://okuc.net/Software/ ：每 10 分钟查一次 GitHub 上主页仓库的 main 分支，
+#      有更新就取下整份文件，齐全才换上。macOS 安装脚本在 https://okuc.net/Software/mac.sh 。
+#   4. 海峰五笔下载 https://okuc.net/Software/download/ ：每 10 分钟查一次 GitHub 上的最新正式版，
+#      有新版就下载全部文件，逐个核对大小和 SHA-256，无误才上线；只留最近两版。
+#      最新版：/Software/download/文件名；指定版本：/Software/download/v版本号/文件名。
+#   5. 每小时统计本月 okuc.net 发出的流量，超过上限（默认 200 GB）就把海峰五笔的下载转到 GitHub，下月 1 日自动恢复。
 set -euo pipefail
 
 DOMAIN=${DOMAIN:-okuc.net}
@@ -34,20 +42,13 @@ die() { printf '\n\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 # ---------------------------------------------------------------- 卸载
 if [ "${1:-}" = "--remove" ]; then
-  say "卸载海峰五笔网站"
+  say "卸载海峰五笔栏目（Caddy 和 okuc.net 的其余部分保留）"
   systemctl disable --now okuc-site-sync.timer okuc-dl-sync.timer okuc-dl-cap.timer 2>/dev/null || true
   rm -f /etc/systemd/system/okuc-{site-sync,dl-sync,dl-cap}.{service,timer}
   systemctl daemon-reload
   rm -f /usr/local/bin/okuc-site-sync /usr/local/bin/okuc-dl-sync /usr/local/bin/okuc-dl-cap
-  rm -f /etc/caddy/okuc-dl-serve.caddy /etc/caddy/okuc-dl-capped.caddy /etc/caddy/okuc-dl-mode.caddy
-  if [ -f /etc/caddy/Caddyfile.okuc-dl.bak ]; then
-    mv -f /etc/caddy/Caddyfile.okuc-dl.bak /etc/caddy/Caddyfile
-  fi
-  if dpkg -s caddy >/dev/null 2>&1 && [ -f "$CONF/caddy-installed-by-us" ]; then
-    apt-get remove -y caddy
-  elif systemctl is-active --quiet caddy 2>/dev/null; then
-    systemctl reload caddy || true
-  fi
+  rm -f /etc/caddy/okuc.net.d/software.caddy /etc/caddy/okuc-dl-serve.caddy /etc/caddy/okuc-dl-capped.caddy /etc/caddy/okuc-dl-mode.caddy
+  if systemctl is-active --quiet caddy 2>/dev/null; then systemctl reload caddy || true; fi
   rm -rf "$CONF" "$ROOT" "$SITE"
   userdel okucdl 2>/dev/null || true
   say "已卸载。"
@@ -226,7 +227,7 @@ find "$WWW" -mindepth 1 -maxdepth 1 -type d -name 'v*' -printf '%f\n' | sort -V 
   printf '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
   printf '<title>海峰五笔下载</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}'
   printf 'td{padding:.2rem 1rem .2rem 0}code{font-size:.8rem;word-break:break-all;color:#555}</style>'
-  printf '<h1>海峰五笔下载</h1><p>当前版本 %s。<a href="https://okuc.net/">回到主页</a></p><table>' "${tag#v}"
+  printf '<h1>海峰五笔下载</h1><p>当前版本 %s。<a href="https://okuc.net/Software/">回到海峰五笔主页</a></p><table>' "${tag#v}"
   while read -r sum name; do
     size=$(stat -c%s "$WWW/$tag/$name")
     printf '<tr><td><a href="%s">%s</a></td><td>%s KB</td></tr><tr><td colspan="2"><code>SHA-256 %s</code></td></tr>' \
@@ -289,12 +290,17 @@ CAPPED
 [ -f "$CONF/mode" ] || echo serve > "$CONF/mode"
 cp -f "/etc/caddy/okuc-dl-$(cat "$CONF/mode").caddy" /etc/caddy/okuc-dl-mode.caddy
 
-if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'okuc-setup.sh\|okuc-dl-setup.sh' /etc/caddy/Caddyfile; then
-  cp -f /etc/caddy/Caddyfile /etc/caddy/Caddyfile.okuc-dl.bak
-fi
+mkdir -p /etc/caddy/sites /etc/caddy/okuc.net.d /srv/okuc-root
 if [ "$PORT" = 443 ]; then site=$DOMAIN; www=www.$DOMAIN; else site=$DOMAIN:$PORT; www=www.$DOMAIN:$PORT; fi
-cat > /etc/caddy/Caddyfile <<CADDYFILE
-# 海峰五笔网站（由 okuc-setup.sh 生成，重新运行该脚本会覆盖）
+
+# 总入口：没有、或是本脚本早先生成的整份旧配置时才写；别人的配置先备份
+if ! grep -q '总入口（由 okuc-setup.sh' /etc/caddy/Caddyfile 2>/dev/null; then
+  if [ -f /etc/caddy/Caddyfile ] && ! grep -q 'okuc-setup.sh\|okuc-dl-setup.sh' /etc/caddy/Caddyfile; then
+    cp -f /etc/caddy/Caddyfile /etc/caddy/Caddyfile.okuc-dl.bak
+  fi
+  cat > /etc/caddy/Caddyfile <<CADDYFILE
+# 总入口（由 okuc-setup.sh 首次生成；已存在时不会被覆盖，可自行修改）
+# 每个域名一份配置，放在 /etc/caddy/sites/ 下。
 {
 	http_port 80
 	https_port $PORT
@@ -303,7 +309,16 @@ cat > /etc/caddy/Caddyfile <<CADDYFILE
 	}
 }
 
-(cert) {
+import /etc/caddy/sites/*.caddy
+CADDYFILE
+fi
+
+# okuc.net 站点：没有才写
+if [ ! -f /etc/caddy/sites/okuc.net.caddy ]; then
+  cat > /etc/caddy/sites/okuc.net.caddy <<SITEFILE
+# $DOMAIN 站点（由 okuc-setup.sh 首次生成；已存在时不会被覆盖，可自行修改）
+# 各栏目的配置放在 /etc/caddy/okuc.net.d/ 下。证书走 80 端口的 HTTP 验证，经 Cloudflare 代理也能签发。
+(okuc_cert) {
 	tls {
 		issuer acme {
 			disable_tlsalpn_challenge
@@ -312,7 +327,7 @@ cat > /etc/caddy/Caddyfile <<CADDYFILE
 }
 
 $site {
-	import cert
+	import okuc_cert
 	log {
 		output file /var/log/caddy/okuc.access.log {
 			roll_size 100MiB
@@ -321,48 +336,71 @@ $site {
 		format json
 	}
 	encode zstd gzip
-
-	# 下载：/Software/ 下是最新版文件、各版本目录、文件清单和 latest.json
-	redir /Software /Software/ 308
-	handle_path /Software/* {
-		root * $ROOT/www
-		@meta path / /index.html /latest.json
-		handle @meta {
-			header Cache-Control "no-cache"
-			header /latest.json Access-Control-Allow-Origin *
-			file_server
-		}
-		handle {
-			import /etc/caddy/okuc-dl-mode.caddy
-		}
-	}
-
-	# 主页：从 GitHub 同步来的主页仓库文件
-	handle {
-		root * $SITE/current
-		header Cache-Control "public, max-age=300"
-		file_server {
-			hide .*
-		}
-	}
-
-	handle_errors 404 {
-		root * $SITE/current
-		header Cache-Control "no-cache"
-		rewrite * /404.html
-		file_server
-	}
+	import /etc/caddy/okuc.net.d/*.caddy
 }
 
 $www {
-	import cert
+	import okuc_cert
 	redir https://$site{uri} permanent
 }
 
 http://$DOMAIN, http://www.$DOMAIN {
 	redir https://$site{uri} permanent
 }
-CADDYFILE
+SITEFILE
+fi
+
+# 根目录：没有才写
+if [ ! -f /etc/caddy/okuc.net.d/root.caddy ]; then
+  cat > /etc/caddy/okuc.net.d/root.caddy <<'ROOTFILE'
+# okuc.net 根目录（由 okuc-setup.sh 首次生成；已存在时不会被覆盖）
+# 以后在根目录放个人博客等，改这个文件即可。现在：首页转到海峰五笔，其余取 /srv/okuc-root 下的静态文件。
+redir / /Software/ 302
+handle {
+	root * /srv/okuc-root
+	file_server
+}
+ROOTFILE
+fi
+
+# 海峰五笔栏目：每次都重写
+cat > /etc/caddy/okuc.net.d/software.caddy <<SOFTWARE
+# 海峰五笔（由 okuc-setup.sh 生成，重新运行时会覆盖）
+# /Software/ 是主页，取自 GitHub 上的主页仓库；/Software/download/ 是下载，取自 GitHub 上的正式版。
+redir /Software /Software/ 308
+redir /Software/download /Software/download/ 308
+
+handle_path /Software/download/* {
+	root * $ROOT/www
+	@meta path / /index.html /latest.json
+	handle @meta {
+		header Cache-Control "no-cache"
+		header /latest.json Access-Control-Allow-Origin *
+		file_server
+	}
+	handle {
+		import /etc/caddy/okuc-dl-mode.caddy
+	}
+}
+
+handle_path /Software/* {
+	root * $SITE/current
+	@missing not file {path} {path}/index.html
+	handle @missing {
+		header Cache-Control "no-cache"
+		rewrite * /404.html
+		file_server {
+			status 404
+		}
+	}
+	handle {
+		header Cache-Control "public, max-age=300"
+		file_server {
+			hide .*
+		}
+	}
+}
+SOFTWARE
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 \
   || { caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; die "Caddy 配置校验失败。"; }
 # 校验时以 root 身份建出的日志文件，要交还给 Caddy 服务自己的用户
@@ -463,7 +501,7 @@ touch "$CONF/installed"
 say "等待 HTTPS 证书（最多 3 分钟）"
 cert_ok=0
 for _ in $(seq 36); do
-  if curl -sS -o /dev/null --max-time 5 --resolve "$DOMAIN:$PORT:127.0.0.1" "https://$site/" 2>/dev/null; then
+  if curl -sS -o /dev/null --max-time 5 --resolve "$DOMAIN:$PORT:127.0.0.1" "https://$site/Software/" 2>/dev/null; then
     cert_ok=1; break
   fi
   sleep 5
@@ -479,8 +517,9 @@ resolved=$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}')
 say "安装完成"
 # shellcheck disable=SC1111  # 下面是给人看的中文说明，引号是中文引号
 cat <<DONE
-  主页：https://$site/
-  下载：https://$site/Software/
+  海峰五笔主页：https://$site/Software/
+  海峰五笔下载：https://$site/Software/download/
+  okuc.net 根目录暂时转到海峰五笔主页；以后放博客等，改 /etc/caddy/okuc.net.d/root.caddy 即可。
   Cloudflare 里 $DOMAIN 需要这三处设置（已设好的可略过）：
     1. DNS：$DOMAIN 加一条 A 记录指向 $ip，www 加一条 CNAME 指向 $DOMAIN，两条都选“已代理”（橙色云朵）；
     2. SSL/TLS 加密模式选“完全（严格）”；
