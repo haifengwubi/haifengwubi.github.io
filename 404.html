@@ -12,9 +12,16 @@ a{color:var(--link)}
 </style>
 <p>没有这个页面。<a id="home" href="/">回到海峰五笔主页</a></p>
 <script>
-// okuc.net 上，海峰五笔在 /haifengwubi/ 下；GitHub 上的备用主页在根目录
+// okuc.net 上，海峰五笔在 /haifengwubi/ 下；GitHub 上的备用主页在根目录，海峰笔画在其下的 /haifengbihua/
 var home = /(^|\.)okuc\.net$/i.test(location.hostname) ? '/haifengwubi/' : '/'
+var icon = home + 'assets/haifengwubi.svg'
+if (/^\/haifengbihua(\/|$)/.test(location.pathname)) {
+  home = '/haifengbihua/'
+  icon = home + 'assets/haifengbihua.svg'
+  document.title = '海峰笔画'
+  document.getElementById('home').textContent = '回到海峰笔画主页'
+}
 document.getElementById('home').href = home
-document.querySelector('link[rel=icon]').href = home + 'assets/haifengwubi.svg'
+document.querySelector('link[rel=icon]').href = icon
 </script>
 </html>
