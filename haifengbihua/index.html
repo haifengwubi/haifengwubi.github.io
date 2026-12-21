@@ -110,6 +110,7 @@ table+p{margin-top:1.2rem}
 
 #platform{border-bottom:1px solid var(--line);gap:clamp(1.1rem,3vw,3rem);font:1.2rem/1.6 var(--mono)}
 #platform button{margin-bottom:-1px}
+article>p:first-child{margin-top:1.6rem}
 .files,.cmd,.links{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.2rem 0}
 .cmd{align-items:center;justify-content:space-between;padding:1rem;background:var(--sky)}
 .cmd code{-webkit-user-select:all;user-select:all;font-size:.94rem;flex:1 1 15rem;min-width:0}
@@ -198,7 +199,7 @@ section>div:first-child{margin-bottom:1.5rem}
 <tr><th scope="row"><span class="wide">与别的笔画</span><span class="nobr">相交穿过</span></th><td><span><b>6</b><kbd>F</kbd></span></td><td><span><b>7</b><kbd>J</kbd></span></td><td><span><b>8</b><kbd>R</kbd></span></td><td><span><b>9</b><kbd>U</kbd></span></td><td><span><b>0</b><kbd>B</kbd></span></td></tr>
 </tbody>
 </table>
-<p>照笔顺一笔一笔地记。输入时，G H T Y N 打横竖撇点折，F J R U B 打相交穿过的横竖撇点折，每一对在键盘上左右相邻；简化码只用前五个键。Windows、macOS 上也可以改用数字键。</p>
+<p>照笔顺一笔一笔地记。输入时，五画（简化码）用 G H T Y N 打横竖撇点折；十画（全息码）另用 F J R U B 打相交穿过的横竖撇点折，每一对在键盘上左右相邻。Windows、macOS 上也可以改用数字键。</p>
 <h3>例字</h3>
 <dl class="examples">
 <div><dt>十</dt><dd><code><span class="x">67</span></code></dd><dd>横竖互相穿过</dd></div>
@@ -254,7 +255,7 @@ section>div:first-child{margin-bottom:1.5rem}
 <p>升级或卸载时，若输入法正被程序使用，安装程序会要求重启电脑；卸载以后要重装，也请先重启。</p>
 <details><summary>添加键盘与设置</summary>
 <p>切换列表中没有“海峰笔画”时，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”添加。</p>
-<p>右键单击任务栏“中/英”图标，或从开始菜单打开“海峰笔画设置”，可选简化码或全息码，字母键或数字键，以及候选窗的方向、字体和每页个数。</p></details>
+<p>右键单击任务栏“中/英”图标，或从开始菜单打开“海峰笔画设置”，可选五画（简化码）或十画（全息码），字母键或数字键，以及候选窗的方向、字体和每页个数。</p></details>
 </article>
 <article hidden>
 <h3>macOS 11 及以后 · Apple 芯片与 Intel 通用</h3>
@@ -265,18 +266,19 @@ section>div:first-child{margin-bottom:1.5rem}
 <h3>使用安装包</h3>
 <div class="files"><a data-file="HaifengBihua-macOS.zip" href="https://okuc.net/haifengbihua/download/HaifengBihua-macOS.zip">下载 macOS 安装包</a></div>
 <p>解压后双击“海峰笔画”，程序会把自己装进“输入法”文件夹，并启用、切换到“海峰笔画”。安装包没有苹果开发者签名，首次双击会被拦下。确认文件来源后，到“系统设置 → 隐私与安全性”点“仍要打开”，再打开一次。</p>
-<details><summary>设置</summary><p>菜单栏输入法菜单中的“海峰笔画设置…”分外观、笔画、输入三页，可选简化码或全息码，字母键或数字键，以及候选窗的方向、字体和每页个数。</p></details>
+<details><summary>设置</summary><p>菜单栏输入法菜单中的“海峰笔画设置…”分外观、笔画、输入三页，可选五画（简化码）或十画（全息码），字母键或数字键，以及候选窗的方向、字体和每页个数。</p></details>
 </article>
 <article hidden>
+<p>两个输入法：“海峰笔画”打五画（简化码），“海峰十画”打十画（全息码）。可以都装，也可以只装一个。</p>
 <h3>IBus · GNOME 等</h3>
-<div class="files"><a data-file="ibus-table-stroke-haifeng.deb" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng.deb">简化码 .deb</a><a data-file="ibus-table-stroke-haifeng.rpm" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng.rpm">简化码 .rpm</a><a data-file="ibus-table-stroke-haifeng10.deb" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng10.deb">全息码 .deb</a><a data-file="ibus-table-stroke-haifeng10.rpm" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng10.rpm">全息码 .rpm</a></div>
-<p>安装后注销并重新登录，在“设置 → 键盘 → 输入源”的“汉语”类中添加“海峰笔画（简化码）”或“海峰笔画（全息码）”。</p>
+<div class="files"><a data-file="ibus-table-stroke-haifeng.deb" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng.deb">海峰笔画 .deb</a><a data-file="ibus-table-stroke-haifeng.rpm" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng.rpm">海峰笔画 .rpm</a><a data-file="ibus-table-stroke-haifeng10.deb" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng10.deb">海峰十画 .deb</a><a data-file="ibus-table-stroke-haifeng10.rpm" href="https://okuc.net/haifengbihua/download/ibus-table-stroke-haifeng10.rpm">海峰十画 .rpm</a></div>
+<p>安装后注销并重新登录，在“设置 → 键盘 → 输入源”的“汉语”类中添加“海峰笔画”或“海峰十画”。</p>
 <h3>Fcitx5 · KDE 等</h3>
-<div class="files"><a data-file="fcitx5-table-stroke-haifeng.deb" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng.deb">简化码 .deb</a><a data-file="fcitx5-table-stroke-haifeng.rpm" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng.rpm">简化码 .rpm</a><a data-file="fcitx5-table-stroke-haifeng10.deb" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng10.deb">全息码 .deb</a><a data-file="fcitx5-table-stroke-haifeng10.rpm" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng10.rpm">全息码 .rpm</a></div>
-<p>安装后重启 Fcitx5，在输入法列表里添加“海峰笔画（简化码）”或“海峰笔画（全息码）”。</p>
+<div class="files"><a data-file="fcitx5-table-stroke-haifeng.deb" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng.deb">海峰笔画 .deb</a><a data-file="fcitx5-table-stroke-haifeng.rpm" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng.rpm">海峰笔画 .rpm</a><a data-file="fcitx5-table-stroke-haifeng10.deb" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng10.deb">海峰十画 .deb</a><a data-file="fcitx5-table-stroke-haifeng10.rpm" href="https://okuc.net/haifengbihua/download/fcitx5-table-stroke-haifeng10.rpm">海峰十画 .rpm</a></div>
+<p>安装后重启 Fcitx5，在输入法列表里添加“海峰笔画”或“海峰十画”。</p>
 <details><summary>用法</summary>
 <p>空格选第一个候选，数字键选本页第几个，<kbd>-</kbd> <kbd>=</kbd> 翻页；退格删掉最后一笔，Esc 清掉已打的码。打错了、没有候选的时候按退格，不要按空格。</p>
-<p>两张码表只有单字，可以都装，也可以只装一张。安装命令见<a class="inline" href="https://github.com/haifengwubi/haifengbihua/blob/main/platforms/linux/README.md">Linux 版说明</a>。</p></details>
+<p>两张码表只有单字。安装命令见<a class="inline" href="https://github.com/haifengwubi/haifengbihua/blob/main/platforms/linux/README.md">Linux 版说明</a>。</p></details>
 </article>
 <article hidden>
 <h3>全汉字笔画码表 · UTF-8 纯文本</h3>
