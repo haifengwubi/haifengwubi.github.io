@@ -77,6 +77,7 @@ th{font-weight:400;text-align:left}
 .rule thead th small{display:block;font-weight:400;line-height:1.4}
 .rule tbody th{width:7.5rem;padding-right:1rem;color:var(--soft);font-size:.9rem;line-height:1.5}
 .rule thead td{width:7.5rem}
+.rule .nobr{white-space:nowrap}
 .rule td{padding:.3rem}
 .rule td span{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1.15;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--sky)}
 .rule td b{font:400 2.4rem/1.05 var(--serif)}
@@ -190,8 +191,8 @@ section>div:first-child{margin-bottom:1.5rem}
 <caption class="sr">笔形与数字、按键的对应</caption>
 <thead><tr><td></td><th scope="col"><b>一</b>横<small>含提</small></th><th scope="col"><b>丨</b>竖<small>含竖钩</small></th><th scope="col"><b>丿</b>撇<small>&nbsp;</small></th><th scope="col"><b>丶</b>点<small>含捺</small></th><th scope="col"><b>乙</b>折<small>&nbsp;</small></th></tr></thead>
 <tbody>
-<tr><th scope="row">不<span class="wide">与别的笔画</span>相交</th><td><span><b>1</b><kbd>G</kbd></span></td><td><span><b>2</b><kbd>H</kbd></span></td><td><span><b>3</b><kbd>T</kbd></span></td><td><span><b>4</b><kbd>Y</kbd></span></td><td><span><b>5</b><kbd>N</kbd></span></td></tr>
-<tr><th scope="row"><span class="wide">与别的笔画</span>相交穿过</th><td><span><b>6</b><kbd>F</kbd></span></td><td><span><b>7</b><kbd>J</kbd></span></td><td><span><b>8</b><kbd>R</kbd></span></td><td><span><b>9</b><kbd>U</kbd></span></td><td><span><b>0</b><kbd>B</kbd></span></td></tr>
+<tr><th scope="row">不<span class="wide">与别的笔画</span><span class="nobr">相交</span></th><td><span><b>1</b><kbd>G</kbd></span></td><td><span><b>2</b><kbd>H</kbd></span></td><td><span><b>3</b><kbd>T</kbd></span></td><td><span><b>4</b><kbd>Y</kbd></span></td><td><span><b>5</b><kbd>N</kbd></span></td></tr>
+<tr><th scope="row"><span class="wide">与别的笔画</span><span class="nobr">相交穿过</span></th><td><span><b>6</b><kbd>F</kbd></span></td><td><span><b>7</b><kbd>J</kbd></span></td><td><span><b>8</b><kbd>R</kbd></span></td><td><span><b>9</b><kbd>U</kbd></span></td><td><span><b>0</b><kbd>B</kbd></span></td></tr>
 </tbody>
 </table>
 <p>照笔顺一笔一笔地记。输入时，G H T Y N 打横竖撇点折，F J R U B 打相交穿过的横竖撇点折，每一对在键盘上左右相邻；简化码只用前五个键。Windows、macOS 上也可以改用数字键。</p>
@@ -247,6 +248,7 @@ section>div:first-child{margin-bottom:1.5rem}
 <p>系统原生 TSF 输入法，支持 32 位和 64 位程序。在 Arm 版 Windows 上，Arm64 和 x64 程序都能用。</p>
 <div class="files"><a data-file="HaifengBihua-Setup.exe" href="https://okuc.net/haifengbihua/download/HaifengBihua-Setup.exe">下载 Windows 安装程序</a></div>
 <p>运行安装程序，按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换到“海峰笔画”。安装程序没有代码签名。若出现“Windows 已保护你的电脑”，确认文件来源后，点“更多信息 → 仍要运行”。</p>
+<p>升级或卸载时，若输入法正被程序使用，安装程序会要求重启电脑；卸载以后要重装，也请先重启。</p>
 <details><summary>添加键盘与设置</summary>
 <p>切换列表中没有“海峰笔画”时，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”添加。</p>
 <p>右键单击任务栏“中/英”图标，或从开始菜单打开“海峰笔画设置”，可选简化码或全息码，字母键或数字键，以及候选窗的方向、字体和每页个数。</p></details>
