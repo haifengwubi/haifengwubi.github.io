@@ -8,7 +8,7 @@
 - `tools/build_pages.py`：生成脚本，只用 Python 标准库。`python3 tools/build_pages.py` 生成两个主页；`python3 tools/build_pages.py --check` 核对两个主页与模板、内容一致，并核对两页共用的部分逐字节相同。
 - `404.html`：找不到页面时显示。
 - `mac.sh`：macOS 终端安装脚本，主页上的安装命令即运行它，地址为 <https://okuc.net/haifengwubi/mac.sh>。
-- `assets/haifengwubi.svg`：海峰五笔标志，用作网页图标。
+- `assets/haifengwubi.svg`：海峰五笔标志，用作网页图标；页首、页脚的标志也取自它，换了要重新生成主页。海峰笔画的 `haifengbihua/assets/haifengbihua.svg` 相同。
 - `tools/okuc-setup.sh`：okuc.net 服务器的安装脚本（Ubuntu / Debian），网站经 Cloudflare 代理。
 - `haifengbihua/`：海峰笔画主页 <https://okuc.net/haifengbihua/> 的目录（`index.html`、`404.html`、标志 `assets/haifengbihua.svg`），随本仓库一起同步；GitHub Pages 上的备用地址是 <https://haifengwubi.github.io/haifengbihua/>。
 - `haifengbihua/mac.sh`：海峰笔画 macOS 版的终端安装脚本，与 haifengbihua 仓库的 `platforms/macos/install.sh` 相同；那边改了，这边要照样换上。

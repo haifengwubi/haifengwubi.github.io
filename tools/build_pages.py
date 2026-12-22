@@ -11,7 +11,8 @@
                                          再核对两页共用的样式、首屏的图、标语、字体一栏和脚本逐字节相同，打出校验值
 
 内容文件里每一项以“@@ 名称”开头，到下一项为止；开头的 # 行是说明。模板里的 {{名称}} 换成同名的一项，
-内容里的 {{version}} 换成版本号。只用标准库，Python 3.8 以上即可。
+内容里的 {{version}} 换成版本号。页首、页脚的标志取自 icon 一项写的图标文件，与网页图标是同一张画。
+只用标准库，Python 3.8 以上即可。
 """
 import hashlib
 import json
@@ -53,11 +54,21 @@ def load(path):
     return {k: '\n'.join(v).strip('\n') for k, v in items.items()}
 
 
-def build(path):
+def seal(icon):
+    """页首、页脚的标志：图标文件 <svg> 里面的内容，去掉标题；裁切用的 id 改个名字，免得与页面别处相重。"""
+    m = re.fullmatch(r'<svg [^>]*viewBox="0 0 48 48"[^>]*>\s*<title>[^<]*</title>(.*)</svg>\s*', read(icon), re.S)
+    if not m:
+        raise SystemExit('%s 的写法认不出来' % icon)
+    body = re.sub(r'\n\s*', '', m.group(1)).replace('id="plate"', 'id="seal-plate"').replace('url(#plate)', 'url(#seal-plate)')
+    return '<g id="seal">%s</g>' % body
+
+
+def build(path, out):
     """生成一个页面的全文。"""
     d = load(path)
     version, date = d.pop('version'), d.pop('date')
     d = {k: v.replace('{{version}}', version) for k, v in d.items()}
+    d['mark'] = seal(Path(out).parent / d['icon'])
     rows = [r.split('|') for r in d['ranges'].split('\n')]
     if any(len(r) != 4 for r in rows):
         raise SystemExit('%s 的 ranges 每行应是“名称|英文名|码位|收录数”' % path)
@@ -95,7 +106,7 @@ def main():
     check = sys.argv[1:] == ['--check']
     if sys.argv[1:] and not check:
         raise SystemExit(__doc__)
-    pages = {out: build(src) for src, out in PAGES}
+    pages = {out: build(src, out) for src, out in PAGES}
     for out, page in pages.items():
         if check:
             if read(out) != page:
