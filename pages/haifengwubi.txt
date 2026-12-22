@@ -3,9 +3,9 @@
 @@ name
 海峰五笔
 @@ version
-10.0.0
+10.0.1
 @@ date
-2026-12-20
+2026-12-22
 @@ icon
 assets/haifengwubi.svg
 @@ description
@@ -28,6 +28,7 @@ https://github.com/haifengwubi/haifengwubi
 <p>系统原生 TSF 输入法，支持 32 位和 64 位程序。在 Arm 版 Windows 上，Arm64 和 x64 程序都能用。</p>
 <div class="files"><a data-file="HaifengWubi-Setup.exe" href="https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe">下载 Windows 安装程序</a></div>
 <p>运行安装程序，按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换到“海峰五笔”。安装程序没有代码签名。若出现“Windows 已保护你的电脑”，确认文件来源后，点“更多信息 → 仍要运行”。</p>
+<p>升级或卸载时，若输入法正被程序使用，安装程序会要求重启电脑；卸载以后要重装，也请先重启。</p>
 <details><summary>添加键盘与选择方案</summary>
 <p>切换列表中没有“海峰五笔”时，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”添加。</p>
 <p>键盘列表里只有一个“海峰五笔”。右键单击任务栏“中/英”图标，或从开始菜单打开“海峰五笔设置”，选择 86 版或 98 版及词库。</p></details>
@@ -54,7 +55,7 @@ https://github.com/haifengwubi/haifengwubi
 <h3>Fcitx5 · KDE 等</h3>
 <div class="files"><a data-file="fcitx5-table-wubi-haifeng.deb" href="https://okuc.net/haifengwubi/download/fcitx5-table-wubi-haifeng.deb">Fcitx5 .deb</a><a data-file="fcitx5-table-wubi-haifeng.rpm" href="https://okuc.net/haifengwubi/download/fcitx5-table-wubi-haifeng.rpm">Fcitx5 .rpm</a></div>
 <p>安装后重启 Fcitx5，在输入法列表里添加“海峰五笔86”或“海峰五笔98”。</p>
-<details><summary>词库与发行版兼容性</summary><p>Linux 使用中词库。两版的标识 <code>wubi-haifeng86</code>、<code>wubi-haifeng98</code> 与发行版自带的相同，装上即换成这里的版本，已有输入源、自造词和设置照用，卸载后恢复发行版自带版本。<code>ibus-table-chinese</code> 从 1.8.16 起自带海峰五笔 v10，86、98 两版都有。Arch Linux 没有单独的安装包，运行 <code>sudo pacman -S ibus-table-chinese</code> 即可（IBus）。</p></details>
+<details><summary>词库与发行版兼容性</summary><p>Linux 使用中词库。两版的标识 <code>wubi-haifeng86</code>、<code>wubi-haifeng98</code> 与发行版自带的相同，装上即换成这里的版本，已有输入源、自造词和设置照用，卸载后可换回发行版自带版本。<code>ibus-table-chinese</code> 从 1.8.16 起自带海峰五笔 v10，86、98 两版都有。Arch Linux 没有单独的安装包，运行 <code>sudo pacman -S ibus-table-chinese</code> 即可（IBus）。</p></details>
 </article>
 <article hidden>
 <h3>八个主码表 · UTF-8 纯文本</h3>
@@ -137,7 +138,7 @@ CJK 兼容形式|CJK Compatibility Forms|FE30–FE4F|27
 <div><dt>无词库</dt><dd>只出单字</dd></div>
 <div><dt>小词库</dt><dd>18,234 条词组</dd></div>
 <div><dt>中词库 <em>默认</em></dt><dd>72,034 条词组</dd></div>
-<div><dt>大词库</dt><dd>172,648 条词组</dd></div>
+<div><dt>大词库</dt><dd>168,654 条词组</dd></div>
 </dl>
 <p>每档都按原顺序包含较小一档的全部条目。词序依据现实词频。收词偏重文史哲和计算机写作，兼收古今政区、世界地名、人名等专名。大词库含全国乡镇级地名。</p>
 <details><summary>候选上屏顺序</summary>

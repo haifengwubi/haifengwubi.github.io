@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/haifengwubi.svg" type="image/svg+xml">
 <title>海峰五笔</title>
-<meta name="description" content="海峰五笔 10.0.0，86 版与 98 版，收录 Unicode 18.0 的 105,988 个字符。提供 Windows、macOS、Linux 输入法和码表。">
+<meta name="description" content="海峰五笔 10.0.1，86 版与 98 版，收录 Unicode 18.0 的 105,988 个字符。提供 Windows、macOS、Linux 输入法和码表。">
 <style>
 :root{--paper:#fcfdfe;--sky:#eff3f8;--ink:#172747;--soft:#4b5a70;--line:#cad3df;--red:#b13524;--blue:#20569c;--hf-zenith:#edf4fa;--hf-sky:linear-gradient(to bottom,var(--hf-zenith) 14%,#f9ecde 39%,#f6d4b8 58%,#ffcfb0 77%);--cloud-a:#e8918a;--cloud-m:#f09a6c;--cloud-b:#f3b65a;--o0:.25;--o1:.36;--o2:.4;--gs:.24;--hf-high:#fffffc;--hf-core:#fffef6;--hf-low:#fff6d5;--hf-foot:#ffe4a7;--hf-glow:#ffe8b0;--hf-mist:#ffe0a0;--hf-space:#ffe0a3;--hf-haze:.56;--hf-a0:.91;--hf-a1:.73;--hf-a2:.46;--hf-a3:.21;--hill0:#dfe8d9;--hill1:#acccb4;--hill2:#80b693;--hill3:#2b8064;--ridge:#104f40;--r0:.16;--r1:.28;--r2:.66;--r3:.6;--sea-top:#2b5eaa;--sea-low:#183e81;--foam:#c5e3ff;--wa:.83;--wb:.24;--serif:"Songti SC",STSong,"Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
 @media(prefers-color-scheme:dark){
@@ -205,13 +205,13 @@ article>p:first-child{margin-top:1.6rem}
 <div class="wrap intro">
 <h1>数码时代<br>延续华夏文脉</h1>
 <p class="lead"><span>86 版/98 版</span><span>均可输入全部十万余</span> <span>Unicode 标准汉字。</span></p>
-<div class="action"><a class="cta" href="#download">下载与安装</a><span class="status" role="status">10.0.0 · 2026-12-20</span></div>
+<div class="action"><a class="cta" href="#download">下载与安装</a><span class="status" role="status">10.0.1 · 2026-12-22</span></div>
 </div>
 </div>
 </div>
 <main class="wrap">
 <section id="download">
-<div><h2>下载与安装</h2><p>装好后与系统自带输入法一样使用。</p><p class="status">10.0.0 · 2026-12-20</p>
+<div><h2>下载与安装</h2><p>装好后与系统自带输入法一样使用。</p><p class="status">10.0.1 · 2026-12-22</p>
 <a data-file="SHA256SUMS.txt" href="https://okuc.net/haifengwubi/download/SHA256SUMS.txt">SHA256SUMS.txt 校验值</a>
 <p id="gh-dl">下载不顺时，可到 <a href="https://github.com/haifengwubi/haifengwubi/releases/latest">GitHub 发布页</a> 下载同样的文件。</p></div>
 <div>
@@ -223,6 +223,7 @@ article>p:first-child{margin-top:1.6rem}
 <p>系统原生 TSF 输入法，支持 32 位和 64 位程序。在 Arm 版 Windows 上，Arm64 和 x64 程序都能用。</p>
 <div class="files"><a data-file="HaifengWubi-Setup.exe" href="https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe">下载 Windows 安装程序</a></div>
 <p>运行安装程序，按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换到“海峰五笔”。安装程序没有代码签名。若出现“Windows 已保护你的电脑”，确认文件来源后，点“更多信息 → 仍要运行”。</p>
+<p>升级或卸载时，若输入法正被程序使用，安装程序会要求重启电脑；卸载以后要重装，也请先重启。</p>
 <details><summary>添加键盘与选择方案</summary>
 <p>切换列表中没有“海峰五笔”时，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”添加。</p>
 <p>键盘列表里只有一个“海峰五笔”。右键单击任务栏“中/英”图标，或从开始菜单打开“海峰五笔设置”，选择 86 版或 98 版及词库。</p></details>
@@ -249,7 +250,7 @@ article>p:first-child{margin-top:1.6rem}
 <h3>Fcitx5 · KDE 等</h3>
 <div class="files"><a data-file="fcitx5-table-wubi-haifeng.deb" href="https://okuc.net/haifengwubi/download/fcitx5-table-wubi-haifeng.deb">Fcitx5 .deb</a><a data-file="fcitx5-table-wubi-haifeng.rpm" href="https://okuc.net/haifengwubi/download/fcitx5-table-wubi-haifeng.rpm">Fcitx5 .rpm</a></div>
 <p>安装后重启 Fcitx5，在输入法列表里添加“海峰五笔86”或“海峰五笔98”。</p>
-<details><summary>词库与发行版兼容性</summary><p>Linux 使用中词库。两版的标识 <code>wubi-haifeng86</code>、<code>wubi-haifeng98</code> 与发行版自带的相同，装上即换成这里的版本，已有输入源、自造词和设置照用，卸载后恢复发行版自带版本。<code>ibus-table-chinese</code> 从 1.8.16 起自带海峰五笔 v10，86、98 两版都有。Arch Linux 没有单独的安装包，运行 <code>sudo pacman -S ibus-table-chinese</code> 即可（IBus）。</p></details>
+<details><summary>词库与发行版兼容性</summary><p>Linux 使用中词库。两版的标识 <code>wubi-haifeng86</code>、<code>wubi-haifeng98</code> 与发行版自带的相同，装上即换成这里的版本，已有输入源、自造词和设置照用，卸载后可换回发行版自带版本。<code>ibus-table-chinese</code> 从 1.8.16 起自带海峰五笔 v10，86、98 两版都有。Arch Linux 没有单独的安装包，运行 <code>sudo pacman -S ibus-table-chinese</code> 即可（IBus）。</p></details>
 </article>
 <article hidden>
 <h3>八个主码表 · UTF-8 纯文本</h3>
@@ -304,7 +305,7 @@ article>p:first-child{margin-top:1.6rem}
 <div><dt>无词库</dt><dd>只出单字</dd></div>
 <div><dt>小词库</dt><dd>18,234 条词组</dd></div>
 <div><dt>中词库 <em>默认</em></dt><dd>72,034 条词组</dd></div>
-<div><dt>大词库</dt><dd>172,648 条词组</dd></div>
+<div><dt>大词库</dt><dd>168,654 条词组</dd></div>
 </dl>
 <p>每档都按原顺序包含较小一档的全部条目。词序依据现实词频。收词偏重文史哲和计算机写作，兼收古今政区、世界地名、人名等专名。大词库含全国乡镇级地名。</p>
 <details><summary>候选上屏顺序</summary>
@@ -335,7 +336,7 @@ article>p:first-child{margin-top:1.6rem}
 <footer class="wrap"><a class="brand" href="#top" aria-label="海峰五笔"><svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><use href="#seal"/></svg></a><a href="#top">回到页首</a></footer>
 <script>
 // 这一页的数据
-const SITE='https://okuc.net/haifengwubi/download/',REL={"version":"10.0.0","date":"2026-12-20"}
+const SITE='https://okuc.net/haifengwubi/download/',REL={"version":"10.0.1","date":"2026-12-22"}
 const rows=`CJK 统一汉字基本区|CJK Unified Ideographs|4E00–9FFF|20,992
 CJK 统一汉字扩展 A 区|CJK Unified Ideographs Extension A|3400–4DBF|6,592
 CJK 统一汉字扩展 B 区|CJK Unified Ideographs Extension B|20000–2A6DF|42,720
