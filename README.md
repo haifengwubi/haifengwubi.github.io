@@ -14,7 +14,7 @@
 - `haifengbihua/mac.sh`：海峰笔画 macOS 版的终端安装脚本，与 haifengbihua 仓库的 `platforms/macos/install.sh` 相同；那边改了，这边要照样换上。
 - `tools/okuc-bh-setup.sh`：在 okuc.net 上加海峰笔画的主页和下载栏目 <https://okuc.net/haifengbihua/download/>，须先装好海峰五笔的配置。
 
-下载目录 <https://okuc.net/haifengwubi/download/> 每 10 分钟从主仓库同步一次最新正式版，文件逐个核对大小和 SHA-256 后才上线；各版本永久保留，每版一个目录（如 `download/v10.0.0/`），附文件清单。主页的下载链接指向这里的最新版文件。页面上的版本号和发布日期以 `download/latest.json` 为准，取不到时显示内容文件里写的 `version` 和 `date`。主页另附 GitHub 发布页作备用下载。服务器每月发出的流量设有上限，超过后下载自动转到 GitHub，下月初恢复。
+下载目录 <https://okuc.net/haifengwubi/download/> 每 10 分钟从主仓库同步一次最新正式版，文件逐个核对大小和 SHA-256 后才上线；旧版不会自动删除，每版一个目录（如 `download/v10.0.1/`），附文件清单。主页的下载链接指向这里的最新版文件。页面上的版本号和发布日期以 `download/latest.json` 为准，取不到时显示内容文件里写的 `version` 和 `date`。主页另附 GitHub 发布页作备用下载。服务器每月发出的流量设有上限，超过后下载自动转到 GitHub，下月初恢复。
 
 `mac.sh` 先从 okuc.net 下载，下不到再从 GitHub 下载，两处都核对 SHA-256。
 
