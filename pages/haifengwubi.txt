@@ -54,7 +54,7 @@ https://github.com/haifengwubi/haifengwubi
 <h3>Fcitx5 · KDE 等</h3>
 <div class="files"><a data-file="fcitx5-table-wubi-haifeng.deb" href="https://okuc.net/haifengwubi/download/fcitx5-table-wubi-haifeng.deb">Fcitx5 .deb</a><a data-file="fcitx5-table-wubi-haifeng.rpm" href="https://okuc.net/haifengwubi/download/fcitx5-table-wubi-haifeng.rpm">Fcitx5 .rpm</a></div>
 <p>安装后重启 Fcitx5，在输入法列表里添加“海峰五笔86”或“海峰五笔98”。</p>
-<details><summary>词库与发行版兼容性</summary><p>Linux 使用中词库。86 版沿用发行版自带的标识 <code>wubi-haifeng86</code>，装上即换成 v10，已有输入源、自造词和设置照用，卸载后恢复发行版自带版本。98 版的标识为 <code>wubi-haifeng98</code>。</p></details>
+<details><summary>词库与发行版兼容性</summary><p>Linux 使用中词库。两版的标识 <code>wubi-haifeng86</code>、<code>wubi-haifeng98</code> 与发行版自带的相同，装上即换成这里的版本，已有输入源、自造词和设置照用，卸载后恢复发行版自带版本。<code>ibus-table-chinese</code> 从 1.8.16 起自带海峰五笔 v10，86、98 两版都有。Arch Linux 没有单独的安装包，运行 <code>sudo pacman -S ibus-table-chinese</code> 即可（IBus）。</p></details>
 </article>
 <article hidden>
 <h3>八个主码表 · UTF-8 纯文本</h3>
@@ -157,6 +157,7 @@ CJK 兼容形式|CJK Compatibility Forms|FE30–FE4F|27
 <p>2005 年 8 月，五笔与笔画源码表公开（其中 98 版尚未校对完成）。86 版后来以 <code>wubi-haifeng86</code> 为标识，收入各 Linux 发行版共用的 <code>ibus-table-chinese</code>，成为 Ubuntu 等发行版自带的输入法。</p>
 <p>2006 年的 9.0 版是决定性的一版：98 版全汉字编码彻底完成，86、98 与笔画三表首次齐备，此后成为输入法领域广泛采纳的数据来源。</p>
 <p>二十年后，10.0.0 版再度启程：三表根据 Unicode 18.0 重新编齐，86、98 两种编码收字完全相同，涵盖 CJK 基本区和扩展 A 至 J 区的十万余标准汉字。</p>
+<p>2026 年 12 月，<code>ibus-table-chinese</code> 1.8.16 换用海峰五笔 10.0.0，98 版也第一次收入其中。</p>
 <details><summary>版本号与发布规则</summary><p>各系统、两个版本的安装包同号同发。版本号 10.x.y 的末位表示纠错，中间一位表示增字、增词或增加功能。只有编码体系大改才升第一位。</p></details>
 <h3>开源许可 · BSD 三条款</h3>
 <p>码表和程序均可自由使用、修改和再发布，包括用于商业产品。再发布时请保留版权声明。</p>
