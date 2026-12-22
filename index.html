@@ -130,13 +130,72 @@ section>div:first-child{margin-bottom:1.5rem}
 .symbols{font-size:.9rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* 内容部件：规则表、例字、对照表、引用框和正文里的链接，两页都带着 */
+.x{color:var(--red)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:400;text-align:left}
+.rule{width:100%;max-width:40rem;margin:.4rem 0 1.4rem;table-layout:fixed}
+.rule thead th{padding:0 0 .7rem;text-align:center;font-weight:600}
+.rule thead th b{display:block;font:400 1.9rem/1.3 var(--serif)}
+.rule thead th small{display:block;font-weight:400;line-height:1.4}
+.rule tbody th{width:7.5rem;padding-right:1rem;color:var(--soft);font-size:.9rem;line-height:1.5}
+.rule thead td{width:7.5rem}
+.rule .nobr{white-space:nowrap}
+.rule td{padding:.3rem}
+.rule td span{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1.15;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;background:var(--sky)}
+.rule td b{font:400 2.4rem/1.05 var(--serif)}
+.rule td kbd{font:600 .8rem/1 var(--mono);color:var(--soft)}
+.rule tr+tr td b{color:var(--red)}
+.examples{margin:1rem 0 .4rem;max-width:40rem}
+.examples div{display:grid;grid-template-columns:3.4rem 5.4rem 1fr;align-items:baseline;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+.examples div:first-child{border-top:1px solid var(--line)}
+.examples dt{font:2rem/1.2 var(--serif)}
+.examples dd code{font:600 1.15rem/1 var(--serif);letter-spacing:.06em}
+.examples dd+dd{color:var(--soft)}
+.pairs{margin:1.1rem 0 .4rem}
+.pairs th,.pairs td{padding:.4rem 1rem .4rem 0}
+.pairs thead th{font-size:.875rem;color:var(--soft);padding-bottom:.6rem}
+.pairs thead{border-bottom:1px solid var(--ink)}
+.pairs tbody{border-bottom:1px solid var(--line)}
+.pairs tbody tr:first-child>*{padding-top:.8rem}
+.pairs tbody tr:last-child>*{padding-bottom:.8rem}
+.pairs tbody th{font:1.7rem/1.2 var(--serif);width:3.4rem}
+.pairs td{font:600 1.15rem/1 var(--serif);letter-spacing:.06em;padding-right:3.5rem}
+td code,dd code{font:inherit;letter-spacing:inherit;white-space:nowrap}
+table+p{margin-top:1.2rem}
+.pairs td[rowspan]{color:var(--soft);font-weight:400}
+.hits{margin:1.1rem 0 .6rem}
+.hits th,.hits td{padding:.45rem 2.2rem .45rem 0;border-bottom:1px solid var(--line)}
+.hits thead th{font-size:.875rem;color:var(--soft)}
+.hits td{font:600 1.45rem/1.2 var(--serif)}
+.six tbody tr>*{padding:.5rem 3.5rem .5rem 0;border-bottom:1px solid var(--line)}
+.six tbody tr>th{padding-right:1rem}
+ul{padding-left:1.3rem;margin:.6rem 0 1rem}
+.cite{margin:1rem 0;padding:1rem 1.2rem;background:var(--sky);border-left:3px solid var(--blue)}
+article>p:first-child{margin-top:1.6rem}
+.inline{color:var(--blue);text-decoration:underline;text-underline-offset:.3em}
+.inline:hover{color:var(--red)}
+@media(max-width:760px){
+.rule tbody th{width:4.2rem;padding-right:.5rem;font-size:.8rem}
+.rule thead td{width:4.4rem}
+.rule .wide{display:none}
+.pairs td,.six tbody tr>*{padding-right:1.6rem}
+.rule td{padding:.18rem}
+.rule td b{font-size:1.6rem}
+.rule thead th b{font-size:1.4rem}
+.rule thead th small{font-size:.7rem}
+.examples div{grid-template-columns:2.6rem 4.4rem 1fr;gap:.7rem}
+.examples dt{font-size:1.6rem}
+.hits th,.hits td{padding-right:1.2rem}
+}
 </style>
 </head>
 <body>
 <div class="cover" id="top">
 <header class="wrap">
 <a href="#top" class="brand"><svg id="mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><g id="seal"><path fill="#222" d="M38 0 10 0 9.35 0.02 8.69 0.09 8.05 0.19 7.41 0.34 6.79 0.53 6.17 0.76 5.58 1.03 5 1.34 4.44 1.69 3.91 2.07 3.41 2.48 2.93 2.93 2.48 3.41 2.07 3.91 1.69 4.44 1.34 5 1.03 5.58 0.76 6.17 0.53 6.79 0.34 7.41 0.19 8.05 0.09 8.69 0.02 9.35 0 10 0 38 0.02 38.65 0.09 39.31 0.19 39.95 0.34 40.59 0.53 41.21 0.76 41.83 1.03 42.42 1.34 43 1.69 43.56 2.07 44.09 2.48 44.59 2.93 45.07 3.41 45.52 3.91 45.93 4.44 46.31 5 46.66 5.58 46.97 6.17 47.24 6.79 47.47 7.41 47.66 8.05 47.81 8.69 47.91 9.35 47.98 10 48 38 48 38.65 47.98 39.31 47.91 39.95 47.81 40.59 47.66 41.21 47.47 41.83 47.24 42.42 46.97 43 46.66 43.56 46.31 44.09 45.93 44.59 45.52 45.07 45.07 45.52 44.59 45.93 44.09 46.31 43.56 46.66 43 46.97 42.42 47.24 41.83 47.47 41.21 47.66 40.59 47.81 39.95 47.91 39.31 47.98 38.65 48 38 48 10 47.98 9.35 47.91 8.69 47.81 8.05 47.66 7.41 47.47 6.79 47.24 6.17 46.97 5.58 46.66 5 46.31 4.44 45.93 3.91 45.52 3.41 45.07 2.93 44.59 2.48 44.09 2.07 43.56 1.69 43 1.34 42.42 1.03 41.83 0.76 41.21 0.53 40.59 0.34 39.95 0.19 39.31 0.09 38.65 0.02 Z"/> <path fill="#fff" d="M36.00 12.00 L28.59 12.00 L24.51 12.00 L16.08 12.00 L12.00 12.00 L12.00 16.08 L12.00 21.96 L12.00 26.04 L16.08 26.04 L21.53 26.04 L20.28 31.92 L12.00 31.92 L12.00 36.00 L19.41 36.00 L23.49 36.00 L31.92 36.00 L36.00 36.00 L36.00 31.92 L36.00 26.04 L36.00 21.96 L31.92 21.96 L26.47 21.96 L27.72 16.08 L36.00 16.08 Z M31.92 26.04 L31.92 31.92 L24.36 31.92 L25.61 26.04 Z M16.08 21.96 L16.08 16.08 L23.64 16.08 L22.39 21.96 Z"/></g></svg>海峰五笔</a>
-<nav aria-label="主导航"><a href="#download">下载安装</a><a href="#unicode">收字范围</a><a href="#input">词库与设置</a><a href="#about">关于</a><a href="https://github.com/haifengwubi/haifengwubi">GitHub</a></nav>
+<nav aria-label="主导航"><a href="#download">下载安装</a><a href="#unicode">收字范围</a><a href="#input">词库与设置</a><a href="#about">关于</a><a href="https://okuc.net/haifengbihua/">海峰笔画</a><a href="https://github.com/haifengwubi/haifengwubi">GitHub</a></nav>
 </header>
 <div class="hero">
 <svg id="sky" class="land" aria-hidden="true" viewBox="0 0 1440 600" preserveAspectRatio="none"><defs><linearGradient id="seag" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="600"><stop offset="0" style="stop-color:var(--sea-top)"/><stop offset="1" style="stop-color:var(--sea-low)"/></linearGradient></defs></svg>
@@ -268,55 +327,14 @@ section>div:first-child{margin-bottom:1.5rem}
 <details><summary>版本号与发布规则</summary><p>各系统、两个版本的安装包同号同发。版本号 10.x.y 的末位表示纠错，中间一位表示增字、增词或增加功能。只有编码体系大改才升第一位。</p></details>
 <h3>开源许可 · BSD 三条款</h3>
 <p>码表和程序均可自由使用、修改和再发布，包括用于商业产品。再发布时请保留版权声明。</p>
-<p class="links"><a href="https://github.com/haifengwubi/haifengwubi">源码与码表</a><a href="https://github.com/haifengwubi/haifengwubi/issues">问题反馈</a></p>
+<p class="links"><a href="https://github.com/haifengwubi/haifengwubi">源码与码表</a><a href="https://github.com/haifengwubi/haifengwubi/issues">问题反馈</a><a href="https://okuc.net/haifengbihua/">海峰笔画</a></p>
 </div>
 </section>
 </main>
 <footer class="wrap"><a class="brand" href="#top" aria-label="海峰五笔"><svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><use href="#seal"/></svg></a><a href="#top">回到页首</a></footer>
 <script>
-const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s)
-function platform(i){
- all('#platform button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- all('article').forEach((a,j)=>a.hidden=i!==j)
-}
-all('#platform button').forEach((b,i)=>b.onclick=()=>{
- platform(i)
- if(i===4)history.replaceState(null,'','#fonts')
- else if(location.hash==='#fonts')history.replaceState(null,'',location.pathname+location.search)
-})
-const os=navigator.userAgentData?.platform||navigator.platform||''
-platform(location.hash==='#fonts'?4:/Mac/i.test(os)?1:/Linux/i.test(os)&&!/Android/i.test(navigator.userAgent)?2:0)
-$('#unicode a').onclick=()=>platform(4)
-addEventListener('hashchange',()=>{if(location.hash==='#fonts')platform(4)})
-
-// 首版的版本号与日期在发布时写进页面；之后以下载点的 latest.json 为准。不在访问时去查 GitHub 的接口，大陆常连不上
-const REL={"version":"10.0.0","date":"2026-12-20"}
-if(REL){
- const show=v=>all('.status').forEach(e=>e.textContent=v.version+' · '+v.date)
- show(REL)
- all('[data-file]').forEach(a=>{
-  a.href='https://okuc.net/haifengwubi/download/'+a.dataset.file
-  a.removeAttribute('aria-disabled')
- })
- $('#gh-dl').hidden=false
- fetch('https://okuc.net/haifengwubi/download/latest.json',{cache:'no-store'})
-  .then(r=>r.ok?r.json():null).then(v=>{if(v&&v.version&&v.date)show(v)}).catch(()=>{})
-}
-$('#copy').onclick=async function(){
- const code=$('#command')
- try{
-  await navigator.clipboard.writeText(code.textContent)
-  this.textContent='已复制'
- }catch{
-  const range=document.createRange(),s=getSelection()
-  range.selectNodeContents(code)
-  s.removeAllRanges()
-  s.addRange(range)
-  this.textContent='已选中，请手动复制'
- }
- setTimeout(()=>this.textContent='复制',3000)
-}
-
+// 这一页的数据
+const SITE='https://okuc.net/haifengwubi/download/',REL={"version":"10.0.0","date":"2026-12-20"}
 const rows=`CJK 统一汉字基本区|CJK Unified Ideographs|4E00–9FFF|20,992
 CJK 统一汉字扩展 A 区|CJK Unified Ideographs Extension A|3400–4DBF|6,592
 CJK 统一汉字扩展 B 区|CJK Unified Ideographs Extension B|20000–2A6DF|42,720
@@ -371,6 +389,44 @@ CJK 兼容形式|CJK Compatibility Forms|FE30–FE4F|27
 小写变体形式|Small Form Variants|FE50–FE6F|25
 半角及全角形式|Halfwidth and Fullwidth Forms|FF00–FFEF|107
 太玄经符号|Tai Xuan Jing Symbols|1D300–1D35F|87`.split('\n').map(line=>line.split('|'))
+
+// 以下两页相同
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s)
+function platform(i){
+ all('#platform button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ all('article').forEach((a,j)=>a.hidden=i!==j)
+}
+all('#platform button').forEach((b,i)=>b.onclick=()=>{
+ platform(i)
+ if(i===4)history.replaceState(null,'','#fonts')
+ else if(location.hash==='#fonts')history.replaceState(null,'',location.pathname+location.search)
+})
+const os=navigator.userAgentData?.platform||navigator.platform||''
+platform(location.hash==='#fonts'?4:/Mac/i.test(os)?1:/Linux/i.test(os)&&!/Android/i.test(navigator.userAgent)?2:0)
+all('a[href="#fonts"]').forEach(a=>a.onclick=()=>platform(4))
+addEventListener('hashchange',()=>{if(location.hash==='#fonts')platform(4)})
+
+// 版本号与日期在发布时写进页面；之后以下载点的 latest.json 为准。不在访问时去查 GitHub 的接口，大陆常连不上。日期还没有填时只写版本号
+const show=v=>all('.status').forEach(e=>e.textContent=v.version+(v.date?' · '+v.date:''))
+show(REL)
+all('[data-file]').forEach(a=>a.href=SITE+a.dataset.file)
+fetch(SITE+'latest.json',{cache:'no-store'})
+ .then(r=>r.ok?r.json():null).then(v=>{if(v&&v.version&&v.date)show(v)}).catch(()=>{})
+$('#copy').onclick=async function(){
+ const code=$('#command')
+ try{
+  await navigator.clipboard.writeText(code.textContent)
+  this.textContent='已复制'
+ }catch{
+  const range=document.createRange(),s=getSelection()
+  range.selectNodeContents(code)
+  s.removeAllRanges()
+  s.addRange(range)
+  this.textContent='已选中，请手动复制'
+ }
+ setTimeout(()=>this.textContent='复制',3000)
+}
+
 function findRange(){
  const q=$('#query').value.trim().toLowerCase().replace(/[\ufe0e\ufe0f]/g,'')
  const cp=/^(u\+|0x)?[0-9a-f]{4,6}$/.test(q)?parseInt(q.replace(/^u\+/,''),16):
