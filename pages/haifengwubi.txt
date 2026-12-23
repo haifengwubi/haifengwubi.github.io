@@ -25,7 +25,8 @@ https://github.com/haifengwubi/haifengwubi
 <h3>Windows 10、11 · x64 与 Arm64</h3>
 <p>系统原生 TSF 输入法，支持 32 位和 64 位程序。在 Arm 版 Windows 上，Arm64 和 x64 程序都能用。</p>
 <div class="files"><a data-file="HaifengWubi-Setup.exe" href="https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe">下载 Windows 安装程序</a></div>
-<p>运行安装程序，按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换到“海峰五笔”。安装程序没有代码签名。若出现“Windows 已保护你的电脑”，确认文件来源后，点“更多信息 → 仍要运行”。</p>
+<p>运行安装程序，按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换到“海峰五笔”。安装程序还没有代码签名，正在向 SignPath Foundation 申请。若出现“Windows 已保护你的电脑”，确认文件来源后，点“更多信息 → 仍要运行”。</p>
+<p class="links"><a href="https://github.com/haifengwubi/haifengwubi/blob/main/CODE_SIGNING_POLICY.md">代码签名政策（Code signing policy）</a></p>
 <p>升级或卸载时，若输入法正被程序使用，安装程序会要求重启电脑；卸载以后要重装，也请先重启。</p>
 <details><summary>添加键盘与选择方案</summary>
 <p>切换列表中没有“海峰五笔”时，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”添加。</p>
@@ -160,4 +161,4 @@ CJK 兼容形式|CJK Compatibility Forms|FE30–FE4F|27
 <details><summary>版本号与发布规则</summary><p>各系统、两个版本的安装包同号同发。版本号 10.x.y 的末位表示纠错，中间一位表示增字、增词或增加功能。只有编码体系大改才升第一位。</p></details>
 <h3>开源许可 · BSD 三条款</h3>
 <p>码表和程序均可自由使用、修改和再发布，包括用于商业产品。再发布时请保留版权声明。</p>
-<p class="links"><a href="https://github.com/haifengwubi/haifengwubi">源码与码表</a><a href="https://github.com/haifengwubi/haifengwubi/issues">问题反馈</a><a href="https://okuc.net/haifengbihua/">海峰笔画</a></p>
+<p class="links"><a href="https://github.com/haifengwubi/haifengwubi">源码与码表</a><a href="https://github.com/haifengwubi/haifengwubi/issues">问题反馈</a><a href="https://github.com/haifengwubi/haifengwubi/blob/main/CODE_SIGNING_POLICY.md">Code signing policy</a><a href="https://github.com/haifengwubi/haifengwubi/blob/main/README.en.md">English</a><a href="https://okuc.net/haifengbihua/">海峰笔画</a></p>
