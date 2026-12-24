@@ -26,17 +26,21 @@ https://github.com/haifengwubi/haifengbihua
 <p>系统原生 TSF 输入法，支持 32 位和 64 位程序。在 Arm 版 Windows 上，Arm64 和 x64 程序都能用。</p>
 <div class="files"><a data-file="HaifengBihua-Setup.exe" href="https://okuc.net/haifengbihua/download/HaifengBihua-Setup.exe">下载 Windows 安装程序</a></div>
 <p>运行安装程序，按 <kbd>Win</kbd> + <kbd>空格</kbd> 切换到“海峰笔画”。安装程序没有代码签名。若出现“Windows 已保护你的电脑”，确认文件来源后，点“更多信息 → 仍要运行”。</p>
+<h3>终端安装</h3>
+<p>右键单击“开始”按钮，打开“终端”（Windows 10 是“Windows PowerShell”），粘贴以下命令并按回车，可免去上面的提示。</p>
+<div class="cmd"><code>$f="$env:TEMP\HaifengBihua-Setup.exe"; irm https://okuc.net/haifengbihua/download/HaifengBihua-Setup.exe -OutFile $f; if($?){start $f}</code><button class="copy" aria-live="polite">复制</button></div>
 <p>升级或卸载时，若输入法正被程序使用，安装程序会要求重启电脑；卸载以后要重装，也请先重启。</p>
 <details><summary>添加键盘与设置</summary>
 <p>切换列表中没有“海峰笔画”时，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”添加。</p>
 <p>右键单击任务栏“中/英”图标，或从开始菜单打开“海峰笔画设置”，可选五画（简化码）或十画（全息码），字母键或数字键，以及候选窗的方向、字体和每页个数。</p></details>
+<details><summary>被“智能应用控制”拦下时</summary><p>Windows 11 的“智能应用控制”开着时，没有签名的程序不能安装，也不能运行，也没有“仍要运行”可点。要用海峰笔画，只能到“Windows 安全中心 → 应用和浏览器控制 → 智能应用控制”里关掉它。关掉以后，别的未签名程序它也不再拦，是否关闭请自行斟酌。</p></details>
 </article>
 <article hidden>
 <h3>macOS 11 及以后 · Apple 芯片与 Intel 通用</h3>
 <p>系统原生 InputMethodKit 输入法。两种安装方式都只装在当前账户下，无需管理员密码。</p>
 <h3>终端安装</h3>
 <p>在终端中运行以下命令，可免去双击安装时的系统拦截。</p>
-<div class="cmd"><code id="command">curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash</code><button id="copy" aria-live="polite">复制</button></div>
+<div class="cmd"><code>curl -fsSL https://okuc.net/haifengbihua/mac.sh | bash</code><button class="copy" aria-live="polite">复制</button></div>
 <h3>使用安装包</h3>
 <div class="files"><a data-file="HaifengBihua-macOS.zip" href="https://okuc.net/haifengbihua/download/HaifengBihua-macOS.zip">下载 macOS 安装包</a></div>
 <p>解压后双击“海峰笔画”，程序会把自己装进“输入法”文件夹，并启用、切换到“海峰笔画”。安装包没有苹果开发者签名，首次双击会被拦下。确认文件来源后，到“系统设置 → 隐私与安全性”点“仍要打开”，再打开一次。</p>

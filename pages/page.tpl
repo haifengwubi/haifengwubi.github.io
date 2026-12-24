@@ -45,11 +45,11 @@ h1{font-size:clamp(3rem,5.6vw,6.2rem);line-height:1.24;margin:0 0 .35em -.04em;l
 .lead{font:1.45rem/1.7 var(--serif);letter-spacing:.06em}
 .lead span{display:inline-block}
 .action{gap:1.45rem;margin-top:1.85rem}
-.cta,.files a,#copy{display:inline-block;border:1px solid var(--ink);border-radius:4px;line-height:1.5;padding:.7rem 1.2rem;font-weight:600}
+.cta,.files a,.copy{display:inline-block;border:1px solid var(--ink);border-radius:4px;line-height:1.5;padding:.7rem 1.2rem;font-weight:600}
 .cta,.files a:only-child{background:var(--ink);color:var(--paper)}
 .alt a:only-child{background:none;color:var(--ink)}
 .cta{padding:.95rem 2rem;letter-spacing:.09em}
-.cta:hover,.files a:hover,#copy:hover{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.cta:hover,.files a:hover,.copy:hover{background:var(--blue);border-color:var(--blue);color:var(--paper)}
 small,.status{font-size:.875rem;color:var(--soft)}
 .switch{gap:1.35rem;white-space:nowrap}
 .switch button{padding:.5rem 0;color:var(--soft);border-bottom:2px solid transparent}
@@ -95,7 +95,7 @@ section p,li{line-height:1.95}
 #unicode a:hover{color:var(--red)}
 .cmd{align-items:center;justify-content:space-between;padding:1rem;background:var(--sky)}
 .cmd code{-webkit-user-select:all;user-select:all;font-size:.94rem;flex:1 1 15rem;min-width:0}
-#copy{padding:.45rem .9rem;font-size:.875rem}
+.copy{padding:.45rem .9rem;font-size:.875rem}
 kbd{background:var(--sky);border:1px solid var(--line);border-radius:4px;padding:.15rem .4rem}
 details{margin-top:1.6rem;border-top:1px solid var(--line)}
 details+details{margin:0}
@@ -289,20 +289,20 @@ show(REL)
 all('[data-file]').forEach(a=>a.href=SITE+a.dataset.file)
 fetch(SITE+'latest.json',{cache:'no-store'})
  .then(r=>r.ok?r.json():null).then(v=>{if(v&&v.version&&v.date)show(v)}).catch(()=>{})
-$('#copy').onclick=async function(){
- const code=$('#command')
+all('.copy').forEach(b=>b.onclick=async()=>{
+ const code=b.previousElementSibling
  try{
   await navigator.clipboard.writeText(code.textContent)
-  this.textContent='已复制'
+  b.textContent='已复制'
  }catch{
   const range=document.createRange(),s=getSelection()
   range.selectNodeContents(code)
   s.removeAllRanges()
   s.addRange(range)
-  this.textContent='已选中，请手动复制'
+  b.textContent='已选中，请手动复制'
  }
- setTimeout(()=>this.textContent='复制',3000)
-}
+ setTimeout(()=>b.textContent='复制',3000)
+})
 
 function findRange(){
  const q=$('#query').value.trim().toLowerCase().replace(/[\ufe0e\ufe0f]/g,'')
